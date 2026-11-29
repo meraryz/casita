@@ -153,6 +153,18 @@ async function build() {
   const indexFile = path.join(OUT, 'index.html');
   fs.writeFileSync(indexFile, fs.readFileSync(indexFile, 'utf8').replace(SITE_URL + 'og/home.jpg', SITE_URL + homeImage));
 
+  // Browsers keep listing.js and style.css for up to 10 minutes. A version in the link
+  // (changes whenever the file changes) makes them load the new one right after an update.
+  const version = name => `${name}?v=${hash(fs.readFileSync(path.join(ROOT, name), 'utf8'))}`;
+  const js = version('listing.js'), css = version('style.css');
+  const pages = [...fs.readdirSync(OUT).filter(n => n.endsWith('.html')), ...valid.map(l => path.join(l.id, 'index.html'))];
+  for (const page of pages) {
+    const file = path.join(OUT, page);
+    fs.writeFileSync(file, fs.readFileSync(file, 'utf8')
+      .replace('src="listing.js"', `src="${js}"`)
+      .replace('href="style.css"', `href="${css}"`));
+  }
+
   // 3. Take the screenshots that don't exist yet; delete images no longer used.
   const keep = new Set(shots.map(s => path.basename(s.file)));
   for (const name of fs.readdirSync(path.join(OUT, 'og'))) if (!keep.has(name)) fs.rmSync(path.join(OUT, 'og', name));

@@ -65,6 +65,16 @@ const str = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f
 const list = (v, maxItems, max) => (Array.isArray(v) ? v : []).map(x => str(x, max || 80)).filter(Boolean).slice(0, maxItems || 30);
 const amount = v => { const n = Number(v); return isFinite(n) && n > 0 && n < 10000000 ? Math.round(n) : undefined; };
 const day = v => /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '';
+// The form answers a listing was made from (so the admin can reopen the form to edit it).
+function answers(v) {
+  const out = {};
+  if (!v || typeof v !== 'object') return out;
+  for (const key of Object.keys(v).slice(0, 40)) {
+    if (!/^[A-Za-z]{1,20}$/.test(key)) continue;
+    out[key] = Array.isArray(v[key]) ? list(v[key], 20, 100) : str(v[key], 1500);
+  }
+  return out;
+}
 
 // Keep only the fields the site uses, with sane lengths. Whatever the browser sent,
 // what gets saved can't break the site build.
@@ -97,6 +107,7 @@ function clean(l) {
       messenger: String(contact.messenger || '').replace(/[^A-Za-z0-9.]/g, '').slice(0, 60),
     },
     photos: [],
+    form: answers(l.form),
   };
   if (!out.title || !out.neighborhood) throw userError('Please pick what you are renting out and the neighborhood.');
   if (!out.from || !out.to || out.to <= out.from) throw userError('Please check the dates.');

@@ -69,9 +69,10 @@
         <div class="q full"><div class="opts" id="o-who" role="group" aria-label="Who can rent it"></div></div>
       </fieldset>
 
-      <fieldset>
+      <fieldset id="photosBox">
         <legend>5. Photos <small>optional</small></legend>
-        <label class="pickbtn full"><input id="pick" type="file" accept="image/*" multiple>📷 Add photos</label>
+        <p class="full editnote" id="photosNote" hidden>Photos can't be changed when editing.</p>
+        <label class="pickbtn full" id="pickBtn"><input id="pick" type="file" accept="image/*" multiple>📷 Add photos</label>
         <ul class="pics" id="pics"></ul>
       </fieldset>
 
@@ -98,6 +99,13 @@
         <button class="btn main" type="submit" id="submitBtn">Publish listing</button>
       </div>
     </form>
+
+    <!-- Admin edit: shown after saving -->
+    <section class="done" id="saved" hidden>
+      <h2>✅ Changes saved</h2>
+      <p>They'll be live on the site in about 2 minutes.</p>
+      <div class="actions"><a class="btn dark" href="./">← Back to all listings</a></div>
+    </section>
 
     <!-- Shown after publishing -->
     <section class="done" id="published" hidden>
@@ -325,6 +333,7 @@
       nearby,
       contact: { name: f.name.value.trim(), phone: phoneDigits(f.phone.value), messenger: fbUsername(f.messenger.value) },
       photos: photos.map(p => ({ src: `photos/${id}/${p.file.name}`, caption: p.caption })),
+      form: formAnswers(),   // the answers themselves, so the admin can reopen this form to edit the listing
     };
   }
 
@@ -353,8 +362,8 @@
       ? `= ${Sublet.money(p.total)} total for ${plural(nights(f.from.value, f.to.value), 'night')}`
       : `= ${Sublet.money(p.total)} total for ${Math.round(months(f.from.value, f.to.value) * 10) / 10} months`;
 
-    // The preview shows photos straight from this device.
-    listing.photos = photos.map(p => ({ src: p.url, caption: p.caption }));
+    // The preview shows photos straight from this device (when editing: the listing's own photos).
+    listing.photos = editing ? editing.photos || [] : photos.map(p => ({ src: p.url, caption: p.caption }));
     preview.innerHTML = Sublet.render(listing, { preview: true });
     Sublet.activate(preview, { preview: true });
   }
@@ -414,24 +423,31 @@
   });
 
   // ================= Save a draft in this browser (photos aren't saved) =================
-  function saveDraft() {
+  // All the answers as { field: value or [picked values] }.
+  function formAnswers() {
     const data = {};
     for (const el of form.elements) {
-      if (!el.name) continue;
+      if (!el.name || el.name === 'trap') continue;
       if (el.type === 'checkbox' || el.type === 'radio') { if (el.checked) (data[el.name] ||= []).push(el.value); }
       else data[el.name] = el.value;
     }
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch (e) {}
+    return data;
   }
-  function loadDraft() {
-    let data;
-    try { data = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) {}
-    if (!data) return;
+  function fillForm(data) {
     for (const el of form.elements) {
       if (!el.name) continue;
       if (el.type === 'checkbox' || el.type === 'radio') el.checked = (data[el.name] || []).includes(el.value);
       else if (el.name in data) el.value = data[el.name];
     }
+  }
+  function saveDraft() {
+    if (editing) return;   // editing a listing doesn't touch your own draft
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(formAnswers())); } catch (e) {}
+  }
+  function loadDraft() {
+    let data;
+    try { data = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) {}
+    if (data) fillForm(data);
   }
 
   form.addEventListener('input', e => {
@@ -591,6 +607,7 @@
     e.preventDefault();
     if (submitBtn.disabled || !check()) return;
     const listing = readForm();
+    if (editing) return saveEdit(listing);
     if (PUBLISH_URL) return publish(listing);
     // No server yet: show the data to add to listings.json by hand.
     document.getElementById('json').textContent = JSON.stringify(listing, null, 2);
@@ -612,9 +629,121 @@
     setTimeout(() => e.target.textContent = 'Copy listing data', 2500);
   });
 
-  loadDraft();
-  setDefaults();
-  update();
+  // ================= Admin: edit a listing (create.html?edit=<id>) =================
+  // Opened from the admin view on the home page. The form is filled with the listing,
+  // and "Save changes" replaces it on the site (same link, same photos).
+  const editId = new URLSearchParams(location.search).get('edit');
+  let editing = null;   // the listing being edited
+  let extras = null;    // items the form can't make (e.g. "🌊 Sea view"), kept as they are
+
+  // Older listings don't have their form answers saved: work them out from the listing's text.
+  function answersFromListing(l) {
+    const all = [...(l.place || []), ...(l.included?.private || []), ...(l.included?.shared || []), ...(l.nearby || [])];
+    const has = text => all.includes(text);
+    const num = re => { for (const t of l.place || []) { const m = t.match(re); if (m) return m[1]; } return ''; };
+    const parts = String(l.address || '').split(',').map(s => s.trim()).filter(Boolean);
+    const p = l.price || {}, c = l.contact || {};
+    const shared = l.type === 'Shared apartment';
+    const value = o => o.value ?? o;
+    const amen = OPTIONS.amen.map(value).filter(has);
+    return {
+      type: [shared ? 'Shared apartment' : 'Entire apartment'],
+      city: parts.length > 1 ? parts[parts.length - 1] : 'Tel Aviv',
+      hood: l.neighborhood || '',
+      street: parts.length > 2 ? parts[0] : '',
+      rooms: l.type === 'Studio' ? '1' : num(/(\d+(?:\.5)?) rooms?\b/) || num(/(\d+) bedrooms? in total/) || '2',
+      others: num(/(\d+) other residents?/) || '1',
+      roomSize: num(/private bedroom, (\d+) m²/),
+      size: num(/^(?:📐 )?(?:Apartment )?(\d+) m²$/),
+      from: l.from || '', to: l.to || '',
+      price: String(p.perMonth || p.perNight || p.total || ''),
+      unit: [p.perMonth ? 'month' : p.perNight ? 'night' : 'total'],
+      bills: p.billsIncluded ? ['yes'] : [],
+      bath: [shared && (l.included?.private || []).includes('🚿 Bathroom') ? 'private' : 'shared'],
+      amen,
+      mine: shared ? amen.filter(a => (l.included?.private || []).includes(a)) : [],
+      parking: [has('🅿️ Private parking spot') ? 'private' : has('🅿️ Free street parking') ? 'street' : has('🅿️ Paid parking lot') ? 'paid' : ''].filter(Boolean),
+      shelter: [has('🛡️ Safe room (Mamad)') ? 'mamad' : has('🛡️ Shelter in the building') ? 'building' : has('🛡️ Public shelter') ? 'nearby' : ''].filter(Boolean),
+      who: (l.lookingFor || []).filter(w => OPTIONS.who.includes(w)),
+      name: c.name || '',
+      phone: String(c.phone || '').replace(/^972/, '0'),
+      messenger: c.messenger || '',
+      title: l.title || '',
+      description: (l.description || []).join('\n\n'),
+    };
+  }
+
+  // Lists in the listing that the form doesn't produce (only for older listings).
+  const LISTS = { lookingFor: l => l.lookingFor, place: l => l.place, private: l => l.included?.private, shared: l => l.included?.shared, nearby: l => l.nearby };
+  function findExtras(saved, made) {
+    const out = {};
+    for (const [k, get] of Object.entries(LISTS)) out[k] = (get(saved) || []).filter(t => !(get(made) || []).includes(t));
+    return out;
+  }
+  function addExtras(l) {
+    if (!extras) return l;
+    const add = (list, more) => [...list, ...more.filter(t => !list.includes(t))];
+    l.lookingFor = add(l.lookingFor, extras.lookingFor);
+    l.place = add(l.place, extras.place);
+    l.included = { private: add(l.included.private, extras.private), shared: add(l.included.shared, extras.shared) };
+    l.nearby = add(l.nearby, extras.nearby);
+    return l;
+  }
+
+  async function saveEdit(listing) {
+    submitBtn.disabled = true;
+    pubError.hidden = true;
+    submitBtn.textContent = 'Saving…';
+    try {
+      let password = '';
+      try { password = sessionStorage.getItem('adminPassword') || ''; } catch (e) {}
+      await Sublet.post({ action: 'update', id: editing.id, listing: addExtras(listing), password });
+      form.hidden = true;
+      document.getElementById('saved').hidden = false;
+      scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      pubError.textContent = `Couldn't save: ${err.message || 'no connection'}`;
+      pubError.hidden = false;
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Save changes';
+    }
+  }
+
+  async function startEdit() {
+    document.title = 'Edit listing · Sublet';
+    document.querySelector('.ctitle').textContent = 'Edit listing';
+    clearBtn.hidden = true;
+    submitBtn.textContent = 'Save changes';
+    document.getElementById('pickBtn').hidden = true;
+    document.getElementById('photosNote').hidden = false;
+    let signedIn = false;
+    try { signedIn = !!sessionStorage.getItem('adminPassword'); } catch (e) {}
+    try {
+      if (!signedIn) throw new Error('Sign in on the home page (Admin, at the bottom) first.');
+      const l = (await Sublet.loadListings()).find(x => x.id === editId);
+      if (!l) throw new Error('This listing no longer exists.');
+      editing = l;
+      form.reset();
+      fillForm(l.form || answersFromListing(l));
+      setDefaults();
+      if (!l.form) extras = findExtras(l, readForm());
+      document.querySelector('.more').open = true;   // show the title and description
+      update();
+    } catch (err) {
+      form.hidden = true;
+      pubError.textContent = err.message;
+      pubError.hidden = false;
+      form.after(pubError);
+    }
+  }
+
+  if (editId) startEdit();
+  else {
+    loadDraft();
+    setDefaults();
+    update();
+  }
 </script>
 </body>
 </html>
