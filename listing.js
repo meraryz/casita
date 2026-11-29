@@ -41,14 +41,18 @@ const Sublet = (() => {
   const chips = (items, cls = '') => (items || []).map(t => `<span class="chip ${cls}">${esc(t)}</span>`).join('');
   const list = items => items.map(t => `<li>${esc(t)}</li>`).join('');
 
+  // The message that's already typed when the renter opens the chat.
+  const hello = l => `Hi, I saw your listing in ${l.neighborhood} for ${dates(l)}`;
+
   function whatsappLink(l) {
-    const text = `Hi, I saw your listing in ${l.neighborhood} for ${dates(l)}`;
+    const text = hello(l);
     const phone = String(l.contact?.phone || '').replace(/\D/g, '');
     return phone ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}` : '';
   }
   function messengerLink(l) {
     const user = String(l.contact?.messenger || '').replace(/[^A-Za-z0-9.]/g, '');
-    return user ? `https://m.me/${user}` : '';
+    // Facebook documents ?text= for Pages; on a personal profile it may be ignored (the chat just opens empty).
+    return user ? `https://m.me/${user}?text=${encodeURIComponent(hello(l))}` : '';
   }
   // WhatsApp and/or Messenger buttons. With both, the labels get shorter so they fit side by side.
   function contactButtons(l) {
