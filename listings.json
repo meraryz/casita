@@ -381,5 +381,82 @@
       "title": "Cozy Old North Sublet",
       "description": ""
     }
+  },
+  {
+    "id": "tel-aviv-2026-11-04",
+    "title": "Private room in a shared apartment in Tel Aviv",
+    "type": "Shared apartment",
+    "address": "ben, Tel Aviv",
+    "neighborhood": "Tel Aviv",
+    "from": "2026-11-04",
+    "to": "2026-12-31",
+    "price": {
+      "total": 8000,
+      "billsIncluded": true
+    },
+    "lookingFor": [],
+    "place": [
+      "🛏️ 1 private bedroom",
+      "👥 1 other resident",
+      "🚪 3 rooms in total",
+      "📐 60 m²"
+    ],
+    "description": [],
+    "included": {
+      "private": [
+        "🛏️ Bedroom"
+      ],
+      "shared": [
+        "🍳 Kitchen",
+        "🚿 Bathroom",
+        "🛋️ Living room",
+        "❄️ AC"
+      ]
+    },
+    "notIncluded": [],
+    "nearby": [
+      "🅿️ Free street parking"
+    ],
+    "contact": {
+      "name": "Aviad",
+      "phone": "972500000000",
+      "messenger": "aviad.merary"
+    },
+    "photos": [],
+    "form": {
+      "type": [
+        "Shared apartment"
+      ],
+      "city": "Tel Aviv",
+      "hood": "",
+      "street": "ben",
+      "size": "60",
+      "rooms": "3",
+      "others": "1",
+      "roomSize": "",
+      "from": "2026-11-04",
+      "to": "2026-12-31",
+      "price": "8000",
+      "unit": [
+        "total"
+      ],
+      "bills": [
+        "yes"
+      ],
+      "bath": [
+        "shared"
+      ],
+      "amen": [
+        "❄️ AC"
+      ],
+      "parking": [
+        "street"
+      ],
+      "name": "Aviad",
+      "phone": "0500000000",
+      "messenger": "aviad.merary",
+      "title": "",
+      "description": ""
+    }
   }
 ]
