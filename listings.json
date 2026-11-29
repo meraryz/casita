@@ -300,6 +300,7 @@
     "place": [
       "🛏️ 1 private bedroom",
       "👥 1 other resident",
+      "🚪 2 rooms in total",
       "📐 60 m²",
       "🛏️ 2 bedrooms in total"
     ],
@@ -323,7 +324,8 @@
     "nearby": [],
     "contact": {
       "name": "Aviad",
-      "phone": "972549202054"
+      "phone": "972549202054",
+      "messenger": "aviad.merary"
     },
     "photos": [
       {
@@ -338,6 +340,46 @@
         "src": "photos/old-north-2026-11-28/3.jpg",
         "caption": "Bedroom"
       }
-    ]
+    ],
+    "form": {
+      "type": [
+        "Shared apartment"
+      ],
+      "city": "Tel Aviv",
+      "hood": "Old North",
+      "street": "Arlozorov 92",
+      "size": "60",
+      "rooms": "2",
+      "others": "1",
+      "roomSize": "",
+      "from": "2026-11-28",
+      "to": "2027-01-26",
+      "price": "5200",
+      "unit": [
+        "total"
+      ],
+      "bath": [
+        "shared"
+      ],
+      "amen": [
+        "🛋️ Furnished",
+        "❄️ AC",
+        "📶 Wi-Fi",
+        "🧺 Washing machine"
+      ],
+      "parking": [
+        "private"
+      ],
+      "who": [
+        "👤 Single",
+        "👥 Couple",
+        "🚭 No smoking"
+      ],
+      "name": "Aviad",
+      "phone": "0549202054",
+      "messenger": "aviad.merary",
+      "title": "Cozy Old North Sublet",
+      "description": ""
+    }
   }
 ]
