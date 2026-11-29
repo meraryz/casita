@@ -14,7 +14,6 @@
     },
     "lookingFor": [
       "🚭 No smoking",
-      "🐾 Pets welcome",
       "👥 Single or couple"
     ],
     "place": [
@@ -25,8 +24,7 @@
       "🌿 Balcony"
     ],
     "description": [
-      "A cozy, fully equipped apartment in the heart of Florentin, surrounded by cafés, bars and street art. Five minutes to the Levinsky market.",
-      "The whole place is yours while I'm abroad. My cat-friendly neighbors will say hi on the stairs."
+      "A cozy, fully equipped apartment in the heart of Florentin, surrounded by cafés, bars and street art. Five minutes to the Levinsky market.  The whole place is yours while I'm abroad. My cat-friendly neighbors will say hi on the stairs."
     ],
     "included": {
       "private": [
@@ -35,15 +33,14 @@
         "🚿 Bathroom",
         "🛋️ Living room",
         "❄️ AC",
-        "📶 Wi-Fi",
-        "🧺 Washing machine",
-        "🌿 Balcony",
-        "🛗 Elevator"
+        "🌿 Balcony"
       ],
       "shared": []
     },
     "notIncluded": [],
-    "nearby": [],
+    "nearby": [
+      "🅿️ Free street parking"
+    ],
     "contact": {
       "name": "Yoni Levi",
       "phone": "972500000001",
@@ -92,14 +89,13 @@
       ],
       "amen": [
         "❄️ AC",
-        "📶 Wi-Fi",
-        "🧺 Washing machine",
-        "🌿 Balcony",
-        "🛗 Elevator"
+        "🌿 Balcony"
+      ],
+      "parking": [
+        "street"
       ],
       "who": [
-        "🚭 No smoking",
-        "🐾 Pets welcome"
+        "🚭 No smoking"
       ],
       "name": "Yoni Levi",
       "phone": "0500000001",
