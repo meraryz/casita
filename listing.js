@@ -13,6 +13,37 @@ const Sublet = (() => {
     return result;
   }
 
+  // ---- Listing keys, remembered on this device ----
+  // Posting a listing gives a key (e.g. K7MP-Q4XD) to edit or delete it later. We keep it in this
+  // browser as { listingId: { key, at } }, so "Manage my listing" opens straight away next time.
+  const KEYS = 'sublet-keys';
+  function savedKeys() {
+    try { return JSON.parse(localStorage.getItem(KEYS)) || {}; } catch (e) { return {}; }
+  }
+  function writeKeys(keys) {
+    try { localStorage.setItem(KEYS, JSON.stringify(keys)); } catch (e) {}
+  }
+  // { listingId: key }
+  const myKeys = () => Object.fromEntries(Object.entries(savedKeys()).map(([id, k]) => [id, k.key]));
+  function saveKey(id, key) {
+    const keys = savedKeys();
+    if (key) keys[id] = { key, at: Date.now() }; else delete keys[id];
+    writeKeys(keys);
+  }
+  // Forget keys of listings that are gone (deleted elsewhere). A brand-new listing isn't on the
+  // site for a few minutes, so only keys older than 30 minutes are forgotten.
+  function forgetGone(ids) {
+    const keys = savedKeys();
+    for (const id of Object.keys(keys)) if (!ids.includes(id) && Date.now() - keys[id].at > 30 * 60 * 1000) delete keys[id];
+    writeKeys(keys);
+  }
+  // How the server should know you may change listing `id`: the admin password, or your key.
+  function auth(id) {
+    let password = '';
+    try { password = sessionStorage.getItem('adminPassword') || ''; } catch (e) {}
+    return password ? { password } : { key: myKeys()[id] || '' };
+  }
+
   // ---- Loading data ----
   // All listings live in listings.json. To move to a real database later,
   // only this function needs to change.
@@ -189,5 +220,5 @@ const Sublet = (() => {
     sync();
   }
 
-  return { PUBLISH_URL, post, loadListings, loadError, render, activate, esc, money, dates };
+  return { PUBLISH_URL, post, myKeys, saveKey, forgetGone, auth, loadListings, loadError, render, activate, esc, money, dates };
 })();

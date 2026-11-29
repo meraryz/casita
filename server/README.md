@@ -55,6 +55,11 @@ The URL stays the same.
 
 - Listings go live immediately, there's no approval. To edit or remove one, tap **Admin** at the bottom
   of the home page and enter the `ADMIN_PASSWORD`. Changes are live ~2 minutes later.
+- Each new listing gets a **listing key** (e.g. `K7MP-Q4XD`), shown once after posting and remembered in
+  that browser. With it, the owner can edit or delete their listing (home page → **Manage my listing**),
+  no account needed. `listings.json` only stores a fingerprint of each key (`keyHash`), made with
+  `KEY_SECRET`: the script creates that property by itself the first time. Don't change or delete it,
+  or every existing key stops working. Lost keys: the admin can still edit or delete any listing.
 - Limits: 10 photos per listing (shrunk to ~300 KB each in the browser), 30 listings per hour in total.
 - A hidden "trap" field catches simple spam bots: their posts are silently ignored.
 - Testing `create.html` on your computer with `PUBLISH_URL` set publishes **for real**.

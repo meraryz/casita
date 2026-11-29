@@ -112,6 +112,15 @@
       <h2 id="pubTitle"></h2>
       <p id="pubText"></p>
       <p class="link" id="pubLinkRow" hidden><a id="pubLink" href="#"></a></p>
+      <div class="keybox" id="keyBox" hidden>
+        <span class="gl">Your listing key</span>
+        <strong class="key" id="keyText"></strong>
+        <p>Save it. You'll need it to edit or delete your listing (home page → Manage my listing). It's also remembered on this device.</p>
+        <div class="actions">
+          <a class="btn main small" id="keyWa" target="_blank" rel="noopener" hidden>Send it to myself on WhatsApp</a>
+          <button class="btn alt small" type="button" id="keyCopy">Copy key</button>
+        </div>
+      </div>
       <div class="actions">
         <a class="btn main" id="pubShare" target="_blank" rel="noopener" hidden>Share on WhatsApp</a>
         <button class="btn alt" type="button" id="another">Post another</button>
@@ -539,7 +548,7 @@
       });
       const result = await res.json();
       if (!result.ok) throw new Error(result.error);
-      showPublished(result.id, listing.title);
+      showPublished(result.id, listing.title, result.key, listing.contact.phone);
     } catch (err) {
       pubError.textContent = `Couldn't publish: ${err.message || 'no connection'}. Your details are saved, try again.`;
       pubError.hidden = false;
@@ -553,9 +562,17 @@
   // if the link is opened (or pasted in WhatsApp) too early, GitHub remembers "page not found"
   // for up to 10 minutes, and WhatsApp shows no preview.
   // To know when it's live without touching the link, we ask GitHub whether the build finished.
-  function showPublished(id, title) {
+  function showPublished(id, title, key, phone) {
     const url = `${SITE_URL}${id}/`;
     const $ = s => document.getElementById(s);
+    // The listing key: shown once, remembered on this device, and easy to send to yourself.
+    $('keyBox').hidden = !key;
+    if (key) {
+      Sublet.saveKey(id, key);
+      $('keyText').textContent = key;
+      $('keyWa').hidden = !phone;
+      $('keyWa').href = `https://wa.me/${phone}?text=${encodeURIComponent(`My Sublet listing key: ${key}\n(to edit or delete "${title}": ${SITE_URL} → Manage my listing)`)}`;
+    }
     try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
     form.hidden = true;
     clearBtn.hidden = true;
@@ -596,6 +613,12 @@
     setTimeout(check, 20000);
   }
 
+  document.getElementById('keyCopy').addEventListener('click', async e => {
+    try { await navigator.clipboard.writeText(document.getElementById('keyText').textContent); e.target.textContent = 'Copied ✓'; }
+    catch (err) { e.target.textContent = 'Select the key and copy it'; }
+    setTimeout(() => e.target.textContent = 'Copy key', 2500);
+  });
+
   document.getElementById('another').addEventListener('click', () => {
     published.hidden = true;
     form.hidden = false;
@@ -629,9 +652,9 @@
     setTimeout(() => e.target.textContent = 'Copy listing data', 2500);
   });
 
-  // ================= Admin: edit a listing (create.html?edit=<id>) =================
-  // Opened from the admin view on the home page. The form is filled with the listing,
-  // and "Save changes" replaces it on the site (same link, same photos).
+  // ================= Edit a listing (create.html?edit=<id>) =================
+  // Opened from "Manage my listing" (owner, with the listing key) or the admin view on the home page.
+  // The form is filled with the listing, and "Save changes" replaces it on the site (same link, same photos).
   const editId = new URLSearchParams(location.search).get('edit');
   let editing = null;   // the listing being edited
   let extras = null;    // items the form can't make (e.g. "🌊 Sea view" in older listings), kept on every save
@@ -695,9 +718,7 @@
     pubError.hidden = true;
     submitBtn.textContent = 'Saving…';
     try {
-      let password = '';
-      try { password = sessionStorage.getItem('adminPassword') || ''; } catch (e) {}
-      await Sublet.post({ action: 'update', id: editing.id, listing: addExtras(listing), password });
+      await Sublet.post({ action: 'update', id: editing.id, listing: addExtras(listing), ...Sublet.auth(editing.id) });
       form.hidden = true;
       document.getElementById('saved').hidden = false;
       scrollTo({ top: 0, behavior: 'smooth' });
@@ -717,12 +738,11 @@
     submitBtn.textContent = 'Save changes';
     document.getElementById('pickBtn').hidden = true;
     document.getElementById('photosNote').hidden = false;
-    let signedIn = false;
-    try { signedIn = !!sessionStorage.getItem('adminPassword'); } catch (e) {}
     try {
-      if (!signedIn) throw new Error('Sign in on the home page (Admin, at the bottom) first.');
+      const a = Sublet.auth(editId);
+      if (!a.password && !a.key) throw new Error('To edit a listing, go to the home page, tap "Manage my listing" and enter its key.');
       const l = (await Sublet.loadListings()).find(x => x.id === editId);
-      if (!l) throw new Error('This listing no longer exists.');
+      if (!l) throw new Error("This listing isn't on the site. If you just posted it, try again in a few minutes.");
       editing = l;
       form.reset();
       fillForm(l.form || answersFromListing(l));

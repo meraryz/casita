@@ -4,7 +4,8 @@
 // in one commit: the listing goes into listings.json and its photos into photos/<id>/.
 // GitHub then builds and publishes the site (about 2 minutes).
 //
-// The admin view on the home page also comes here, to edit or delete a listing (with the admin password).
+// Editing or deleting a listing also comes here: by its owner (with the listing key they got when posting)
+// or by the admin (with the admin password).
 //
 // Setup: see server/README.md. The GitHub token and the admin password live in this script's settings
 // (Project Settings -> Script properties -> GITHUB_TOKEN, ADMIN_PASSWORD), never in the code.
@@ -22,7 +23,7 @@ function doPost(e) {
     const body = JSON.parse(e.postData.contents);
     // Spam trap: people never see the "trap" field, bots fill it in. Pretend it worked.
     if (body.trap) return reply({ ok: true, id: '' });
-    if (body.action) return reply(admin(body));
+    if (body.action) return reply(manage(body));
 
     const listing = clean(body.listing);
     const photos = (Array.isArray(body.photos) ? body.photos : []).slice(0, MAX_PHOTOS);
@@ -32,7 +33,8 @@ function doPost(e) {
     const lock = LockService.getScriptLock();
     lock.waitLock(30000);
     try {
-      return reply({ ok: true, id: publish(listing, photos) });
+      const key = newKey();
+      return reply({ ok: true, id: publish(listing, photos, keyHash(key)), key });
     } finally {
       lock.releaseLock();
     }
@@ -127,7 +129,7 @@ function rateLimit() {
   cache.put(key, String(n + 1), 3700);
 }
 
-// ---------- Admin: edit or delete a listing ----------
+// ---------- Admin password ----------
 
 const MAX_WRONG_PASSWORDS_PER_HOUR = 20;
 
@@ -143,10 +145,63 @@ function checkPassword(password) {
   }
 }
 
-function admin(body) {
-  checkPassword(body.password);
+// ---------- Listing keys (the owner's way to edit or delete, no account needed) ----------
+// A key looks like K7MP-Q4XD: 8 characters without look-alikes (no 0/O, 1/I/L).
+// listings.json is public, so it only stores a keyed fingerprint (HMAC) of each key:
+// without KEY_SECRET (made automatically, kept in the script settings) it can't be guessed back.
+
+const KEY_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const MAX_WRONG_KEYS_PER_HOUR = 200;
+
+function newKey() {
+  const bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.getUuid() + Utilities.getUuid());
+  let key = '';
+  for (let i = 0; i < 8; i++) key += KEY_CHARS[(bytes[i] + 256) % KEY_CHARS.length];
+  return key.slice(0, 4) + '-' + key.slice(4);
+}
+
+const normalKey = key => String(key || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+function keyHash(key) {
+  const props = PropertiesService.getScriptProperties();
+  let secret = props.getProperty('KEY_SECRET');
+  if (!secret) { secret = Utilities.getUuid() + Utilities.getUuid(); props.setProperty('KEY_SECRET', secret); }
+  return Utilities.computeHmacSha256Signature(normalKey(key), secret)
+    .map(b => ((b + 256) % 256).toString(16).padStart(2, '0')).join('');
+}
+
+function wrongKey() {
+  const cache = CacheService.getScriptCache();
+  const k = 'wrongkey-' + Math.floor(Date.now() / 3600000);
+  cache.put(k, String(Number(cache.get(k) || 0) + 1), 3700);
+  return userError("That key doesn't match any listing. Check it and try again.");
+}
+function checkKeyLimit() {
+  const n = Number(CacheService.getScriptCache().get('wrongkey-' + Math.floor(Date.now() / 3600000)) || 0);
+  if (n >= MAX_WRONG_KEYS_PER_HOUR) throw userError('Too many wrong keys. Try again in an hour.');
+}
+
+// The owner (with the listing's key) or the admin (with the password) may change this listing.
+function allowed(body, listing) {
+  if (body.password) return checkPassword(body.password);
+  checkKeyLimit();
+  if (!listing.keyHash || keyHash(body.key) !== listing.keyHash) throw wrongKey();
+}
+
+function manage(body) {
   const id = String(body.id || '');
-  if (body.action === 'login') return { ok: true };
+  if (body.action === 'login') { checkPassword(body.password); return { ok: true }; }
+
+  // "Manage my listing": which listing is this key for?
+  if (body.action === 'find') {
+    checkKeyLimit();
+    if (normalKey(body.key).length !== 8) throw wrongKey();
+    const hash = keyHash(body.key);
+    const head = gh('GET', `/git/ref/heads/${BRANCH}`).object.sha;
+    const found = readListings(head).find(l => l.keyHash === hash);
+    if (!found) throw wrongKey();
+    return { ok: true, id: found.id, title: found.title };
+  }
 
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
@@ -158,18 +213,21 @@ function admin(body) {
         const listings = readListings(head);
         const i = listings.findIndex(l => l.id === id);
         if (i < 0) throw userError('This listing no longer exists.');
-        // Everything can change except the id (its link) and the photos.
+        allowed(body, listings[i]);
+        // Everything can change except the id (its link), the photos and the key.
         saved = Object.assign({}, changes, { id, photos: listings[i].photos || [] });
+        if (listings[i].keyHash) saved.keyHash = listings[i].keyHash;
         listings[i] = saved;
         return { message: `Edit listing: ${saved.title}`, tree: [listingsBlob(listings)] };
       });
-      return { ok: true, listing: saved };
+      return { ok: true };
     }
     if (body.action === 'delete') {
       commit(head => {
         const listings = readListings(head);
         const entry = listings.find(l => l.id === id);
         if (!entry) throw userError('This listing no longer exists.');
+        allowed(body, entry);
         // Its photos folder goes too (a null sha deletes the file).
         const photos = photoFiles(id, head).map(path => ({ path, mode: '100644', type: 'blob', sha: null }));
         return { message: `Remove listing: ${entry.title}`, tree: [listingsBlob(listings.filter(l => l.id !== id)), ...photos] };
@@ -232,12 +290,12 @@ function uniqueId(listing, listings) {
 }
 
 // Adds the listing and its photos in a single commit.
-function publish(listing, photos) {
+function publish(listing, photos, keyHash) {
   let id;
   commit(head => {
     const listings = readListings(head);
     id = uniqueId(listing, listings);
-    const entry = Object.assign({}, listing, { id });
+    const entry = Object.assign({}, listing, { id, keyHash });
     const tree = [];
 
     entry.photos = photos.map((p, i) => {

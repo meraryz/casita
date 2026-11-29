@@ -24,9 +24,23 @@
 <div class="site">
   <header class="top">
     <a class="brand" href="./">🏠 Sublet</a>
-    <a class="btn dark small" href="create.html">+ Create a listing</a>
+    <div class="topbtns">
+      <button class="btn alt small" type="button" id="manageBtn">Manage my listing</button>
+      <a class="btn dark small" href="create.html">+ Create a listing</a>
+    </div>
   </header>
   <p class="lead">Short-term rooms and apartments in Tel Aviv.</p>
+
+  <!-- Manage my listing: the owner enters the key they got when posting (remembered on this device). -->
+  <section class="adminbar manage" id="manage" hidden>
+    <ul class="mine" id="mine" hidden></ul>
+    <form class="keyform" id="keyForm">
+      <label class="f">Listing key<input name="key" placeholder="e.g. K7MP-Q4XD" autocomplete="off" autocapitalize="characters" spellcheck="false" required></label>
+      <button class="btn dark small" type="submit">Open</button>
+      <button class="btn alt small" type="button" id="manageClose">Close</button>
+      <p class="err" id="keyErr" role="alert" hidden></p>
+    </form>
+  </section>
 
   <!-- Admin view: sign in with the ADMIN_PASSWORD (server/publish.gs) to edit or delete listings. -->
   <form class="adminbar" id="login" hidden>
@@ -43,8 +57,7 @@
 
   <div class="grid" id="grid"></div>
 
-  <p class="foot">Sample listings. Names, phone numbers and illustrations are for demonstration only.
-    <button class="linkbtn" type="button" id="adminBtn">Admin</button></p>
+  <p class="foot"><button class="linkbtn" type="button" id="adminBtn">Admin</button></p>
 </div>
 
 <div class="toast" role="status" id="toast"></div>
@@ -58,12 +71,15 @@
   let password = '';
   try { password = sessionStorage.getItem('adminPassword') || ''; } catch (e) {}
 
-  // One card per listing, soonest move-in first. In admin view each card gets Edit / Delete.
+  const canEdit = id => password || Sublet.myKeys()[id];
+  const editUrl = id => `create.html?edit=${encodeURIComponent(id)}`;
+
+  // One card per listing, soonest move-in first. Your own listings (and all, in admin view) get Edit / Delete.
   function card(l) {
     const photo = l.photos?.[0]?.src || 'photos/building.svg';
-    const tools = password ? `
+    const tools = canEdit(l.id) ? `
       <div class="tools">
-        <a class="btn alt small" href="create.html?edit=${encodeURIComponent(l.id)}">Edit</a>
+        <a class="btn alt small" href="${editUrl(l.id)}">Edit</a>
         <button class="btn alt small del" type="button" data-del="${esc(l.id)}">Delete</button>
       </div>` : '';
     return `<div class="cardw">
@@ -86,9 +102,49 @@
     grid.innerHTML = listings.map(card).join('') || '<p class="msg">No listings yet.</p>';
     document.getElementById('adminOn').hidden = !password;
     document.getElementById('adminBtn').hidden = !!password;
+    drawMine();
   }
 
-  Sublet.loadListings().then(data => { listings = data; draw(); }).catch(() => Sublet.loadError(grid));
+  // ================= Manage my listing =================
+  // Listings whose key is on this device: View / Edit / Delete.
+  function drawMine() {
+    const ids = Object.keys(Sublet.myKeys());
+    const mine = document.getElementById('mine');
+    mine.hidden = !ids.length;
+    mine.innerHTML = ids.map(id => {
+      const l = listings.find(x => x.id === id);
+      return `<li><strong>${l ? esc(l.title) : 'Your new listing'}</strong>${l ? `
+        <a class="btn alt small" href="${encodeURIComponent(id)}/">View</a>
+        <a class="btn alt small" href="${editUrl(id)}">Edit</a>
+        <button class="btn alt small del" type="button" data-del="${esc(id)}">Delete</button>` :
+        `<span>It shows up here a few minutes after posting.</span>`}</li>`;
+    }).join('');
+  }
+  const manage = document.getElementById('manage');
+  document.getElementById('manageBtn').addEventListener('click', () => {
+    manage.hidden = !manage.hidden;
+    if (!manage.hidden && !Object.keys(Sublet.myKeys()).length) manage.querySelector('input').focus();
+  });
+  document.getElementById('manageClose').addEventListener('click', () => { manage.hidden = true; });
+  document.getElementById('keyForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const form = e.target, btn = form.querySelector('[type=submit]'), err = document.getElementById('keyErr');
+    btn.disabled = true; err.hidden = true;
+    try {
+      const key = form.key.value.trim().toUpperCase();
+      const found = await Sublet.post({ action: 'find', key });
+      Sublet.saveKey(found.id, key);
+      form.reset();
+      draw();
+    } catch (x) { err.textContent = x.message || 'No connection, try again.'; err.hidden = false; }
+    btn.disabled = false;
+  });
+
+  Sublet.loadListings().then(data => {
+    listings = data;
+    Sublet.forgetGone(listings.map(l => l.id));
+    draw();
+  }).catch(() => Sublet.loadError(grid));
 
   // ================= Admin view =================
   const $ = id => document.getElementById(id);
@@ -117,14 +173,14 @@
   });
   $('logout').addEventListener('click', () => { remember(''); draw(); });
 
-  // The server says "Wrong password" if it was changed meanwhile: sign out.
-  async function adminPost(data) {
-    try { return await Sublet.post({ ...data, password }); }
+  // Admin password or your listing key. The server says "Wrong password" if it was changed meanwhile: sign out.
+  async function managePost(data) {
+    try { return await Sublet.post({ ...data, ...Sublet.auth(data.id) }); }
     catch (err) { if (err.message === 'Wrong password.') { remember(''); draw(); } throw err; }
   }
 
-  // ---- Delete (tap twice) ----
-  grid.addEventListener('click', async e => {
+  // ---- Delete (tap twice), on a card or in "Manage my listing" ----
+  document.addEventListener('click', async e => {
     const b = e.target.closest('[data-del]');
     if (!b) return;
     if (!b.dataset.sure) {
@@ -134,8 +190,9 @@
     }
     b.disabled = true; b.textContent = 'Deleting…';
     try {
-      await adminPost({ action: 'delete', id: b.dataset.del });
+      await managePost({ action: 'delete', id: b.dataset.del });
       listings = listings.filter(l => l.id !== b.dataset.del);
+      Sublet.saveKey(b.dataset.del, null);
       draw(); say('Deleted. Gone from the site in about 2 minutes.');
     } catch (err) {
       b.disabled = false; delete b.dataset.sure; b.textContent = 'Delete';
