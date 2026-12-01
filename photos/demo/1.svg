@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <!-- Demo photo: living room with a big window over Tel Aviv rooftops -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fc8e8"/><stop offset="1" stop-color="#fde2c4"/></linearGradient>
+    <linearGradient id="wall" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#efe6d8"/><stop offset="1" stop-color="#f7f1e8"/></linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8986a"/><stop offset="1" stop-color="#a97a50"/></linearGradient>
+    <linearGradient id="light" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8e6" stop-opacity=".55"/><stop offset="1" stop-color="#fff8e6" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#wall)"/>
+  <!-- window -->
+  <rect x="700" y="70" width="400" height="330" fill="url(#sky)"/>
+  <circle cx="1010" cy="150" r="34" fill="#fff3d1"/>
+  <g fill="#fbfaf6" stroke="#d9d2c4" stroke-width="2">
+    <rect x="712" y="250" width="110" height="150"/><rect x="830" y="210" width="90" height="190"/>
+    <rect x="928" y="270" width="80" height="130"/><rect x="1016" y="235" width="84" height="165"/>
+  </g>
+  <g fill="#9cc1cf">
+    <rect x="730" y="270" width="18" height="14"/><rect x="762" y="270" width="18" height="14"/><rect x="794" y="270" width="18" height="14"/>
+    <rect x="730" y="305" width="18" height="14"/><rect x="762" y="305" width="18" height="14"/><rect x="794" y="305" width="18" height="14"/>
+    <rect x="848" y="230" width="16" height="12"/><rect x="880" y="230" width="16" height="12"/><rect x="848" y="262" width="16" height="12"/><rect x="880" y="262" width="16" height="12"/>
+    <rect x="1032" y="255" width="16" height="12"/><rect x="1064" y="255" width="16" height="12"/><rect x="1032" y="288" width="16" height="12"/><rect x="1064" y="288" width="16" height="12"/>
+  </g>
+  <path d="M955 400v-120" stroke="#7a5a3a" stroke-width="7"/>
+  <g fill="#3f8a5f"><path d="M955 282c-30-6-52 4-62 18 22-10 40-10 62-18z"/><path d="M955 282c30-6 52 4 62 18-22-10-40-10-62-18z"/><path d="M955 282c-18-20-40-24-56-20 22 2 38 10 56 20z"/><path d="M955 282c18-20 40-24 56-20-22 2-38 10-56 20z"/></g>
+  <g fill="none" stroke="#fff" stroke-width="14"><rect x="700" y="70" width="400" height="330"/><path d="M900 70v330M700 200h400"/></g>
+  <rect x="690" y="398" width="420" height="14" rx="3" fill="#fff"/>
+  <!-- curtains -->
+  <path d="M672 50h40v380c-14 6-30 6-40 0z" fill="#e3b58f"/><path d="M1088 50h40v380c-10 6-26 6-40 0z" fill="#e3b58f"/>
+  <rect x="660" y="44" width="480" height="8" rx="4" fill="#5b4632"/>
+  <path d="M700 412L560 630h640l-90-218z" fill="url(#light)"/>
+  <!-- wall art -->
+  <rect x="150" y="90" width="150" height="110" fill="#fff" stroke="#3a3a3a" stroke-width="6"/>
+  <circle cx="200" cy="140" r="26" fill="#e9a23b"/><path d="M160 190l45-35 30 22 25-18 30 31z" fill="#2c7a8a"/>
+  <rect x="330" y="110" width="90" height="90" fill="#fff" stroke="#3a3a3a" stroke-width="6"/>
+  <path d="M345 185c15-50 45-60 60-55-25 15-35 35-40 55z" fill="#c85c3c"/>
+  <!-- floor -->
+  <rect y="430" width="1200" height="200" fill="url(#floor)"/>
+  <g stroke="#9a6d45" stroke-width="2" opacity=".5"><path d="M0 470h1200M0 515h1200M0 565h1200M0 610h1200"/><path d="M180 430v40M520 470v45M860 430v40M300 515v50M700 565v45M1050 515v50"/></g>
+  <rect y="424" width="1200" height="10" fill="#e7dccb"/>
+  <!-- rug -->
+  <ellipse cx="370" cy="560" rx="300" ry="55" fill="#e9dcc3"/>
+  <ellipse cx="370" cy="560" rx="250" ry="40" fill="none" stroke="#c85c3c" stroke-width="5" stroke-dasharray="18 12"/>
+  <!-- sofa -->
+  <ellipse cx="370" cy="500" rx="270" ry="16" fill="#000" opacity=".12"/>
+  <rect x="120" y="300" width="500" height="120" rx="26" fill="#1f6f7a"/>
+  <rect x="100" y="370" width="540" height="110" rx="24" fill="#23808c"/>
+  <rect x="90" y="340" width="70" height="140" rx="26" fill="#1c6670"/><rect x="580" y="340" width="70" height="140" rx="26" fill="#1c6670"/>
+  <path d="M165 380h205M375 380h200" stroke="#1c6670" stroke-width="4"/>
+  <rect x="180" y="320" width="95" height="80" rx="18" fill="#e9a23b" transform="rotate(-8 227 360)"/>
+  <rect x="470" y="322" width="90" height="78" rx="18" fill="#c85c3c" transform="rotate(7 515 361)"/>
+  <rect x="300" y="335" width="80" height="62" rx="16" fill="#f2ead9"/>
+  <path d="M130 480l-8 26M610 480l8 26" stroke="#5b4632" stroke-width="10" stroke-linecap="round"/>
+  <!-- coffee table -->
+  <ellipse cx="380" cy="545" rx="110" ry="22" fill="#5b4632"/>
+  <path d="M310 552l-6 40M450 552l6 40" stroke="#5b4632" stroke-width="8" stroke-linecap="round"/>
+  <rect x="345" y="518" width="44" height="22" rx="4" fill="#fff"/><path d="M389 524c12 0 12 12 0 12" fill="none" stroke="#fff" stroke-width="5"/>
+  <rect x="400" y="526" width="60" height="10" rx="2" fill="#2c7a8a"/>
+  <!-- floor lamp -->
+  <path d="M60 520V230" stroke="#2f2f2f" stroke-width="6"/><ellipse cx="60" cy="522" rx="28" ry="7" fill="#2f2f2f"/>
+  <path d="M22 230h76l-14-60H36z" fill="#f4d9a4"/>
+  <!-- plant -->
+  <path d="M660 560h70l-10 60h-50z" fill="#c85c3c"/>
+  <g fill="#3f8a5f"><path d="M695 560c-50-30-70-90-40-150 10 60 30 100 40 150z"/><path d="M695 560c40-40 70-90 50-150-15 55-35 100-50 150z"/><path d="M695 560c-10-60 0-110 20-160 5 60 0 110-20 160z"/><path d="M695 560c-60 0-90-30-100-70 40 20 70 40 100 70z"/></g>
+</svg>

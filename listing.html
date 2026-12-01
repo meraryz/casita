@@ -19,19 +19,101 @@
 <script>
   const app = document.getElementById('app');
   const id = window.LISTING_ID || new URLSearchParams(location.search).get('id');
+  const isAdmin = () => !!Sublet.auth(id).password;
 
+  // The example listing from the home page: made-up data, messaging turned off.
+  if (id === 'demo') {
+    const l = Sublet.DEMO;
+    document.title = `Example listing · ${l.title}`;
+    app.innerHTML = Sublet.render(l, { back: 'Home' });
+    Sublet.activate(app, { preview: true });
+    app.querySelector('.body').insertAdjacentHTML('beforeend', `
+      <section class="owner demo">
+        <p><strong>This is an example listing.</strong> Yours will look just like it.</p>
+        <a class="btn dark" href="create.html">+ Create your listing</a>
+      </section>`);
+    const toast = app.querySelector('.toast');
+    app.querySelectorAll('.bar a').forEach(a => a.addEventListener('click', e => {
+      e.preventDefault();
+      toast.textContent = "It's an example, so messaging is off";
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }));
+  } else
   // Pages made by build.js carry their own data (window.LISTING); otherwise load listings.json.
   (window.LISTING ? Promise.resolve([window.LISTING]) : Sublet.loadListings()).then(listings => {
     const listing = listings.find(l => l.id === id);
     if (!listing) {
-      app.innerHTML = `<p class="msg">This listing doesn't exist (anymore).<br><a href="./">See all listings</a></p>`;
+      app.innerHTML = `<p class="msg">This listing doesn't exist (anymore).<br><a href="./">Home</a></p>`;
       return;
     }
     document.title = `${listing.title} · ${Sublet.dates(listing)}`;
-    app.innerHTML = Sublet.render(listing, { back: true });
+    // Only the admin can see all listings, so only the admin gets the "All listings" link.
+    app.innerHTML = Sublet.render(listing, { back: isAdmin() });
     // Share the listing's own short link, the one with the WhatsApp preview.
     Sublet.activate(app, { shareUrl: new URL(encodeURIComponent(id) + '/', document.baseURI).href });
+    app.querySelector('.body').insertAdjacentHTML('beforeend', OWNER);
+    owner();
   }).catch(() => Sublet.loadError(app));
+
+  // ================= Edit or delete (the owner with the key, or the admin) =================
+  const OWNER = `
+    <section class="owner">
+      <div class="tools" id="ownTools" hidden>
+        <a class="btn alt small" href="create.html?edit=${encodeURIComponent(id)}">✏️ Edit listing</a>
+        <button class="btn alt small del" type="button" id="ownDel">Delete listing</button>
+      </div>
+      <button class="linkbtn" type="button" id="ownAsk">Is this your listing? Edit or delete it</button>
+      <form class="keyform" id="ownForm" hidden>
+        <label class="f">Your listing key<input name="key" placeholder="e.g. K7MP-Q4XD" autocomplete="off" autocapitalize="characters" spellcheck="false" required></label>
+        <button class="btn dark small" type="submit">Continue</button>
+        <p class="err" id="ownErr" role="alert" hidden></p>
+      </form>
+    </section>`;
+
+  function owner() {
+    const $ = s => document.getElementById(s);
+    const mayEdit = () => { const a = Sublet.auth(id); return !!(a.password || a.key); };
+    const show = () => { $('ownTools').hidden = !mayEdit(); $('ownAsk').hidden = mayEdit(); };
+    show();
+
+    $('ownAsk').addEventListener('click', () => { $('ownAsk').hidden = true; $('ownForm').hidden = false; $('ownForm').key.focus(); });
+
+    // Check the key with the server, then remember it on this device.
+    $('ownForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const form = e.target, btn = form.querySelector('[type=submit]'), err = $('ownErr');
+      btn.disabled = true; err.hidden = true;
+      try {
+        const key = form.key.value.trim().toUpperCase();
+        const found = await Sublet.post({ action: 'find', key });
+        if (found.id !== id) throw new Error('That key is for a different listing.');
+        Sublet.saveKey(id, key);
+        form.hidden = true;
+        show();
+      } catch (x) { err.textContent = x.message || 'No connection, try again.'; err.hidden = false; }
+      btn.disabled = false;
+    });
+
+    // Delete: tap twice.
+    const del = $('ownDel');
+    del.addEventListener('click', async () => {
+      if (!del.dataset.sure) {
+        del.dataset.sure = '1'; del.textContent = 'Tap again to delete';
+        setTimeout(() => { if (!del.disabled) { delete del.dataset.sure; del.textContent = 'Delete listing'; } }, 3000);
+        return;
+      }
+      del.disabled = true; del.textContent = 'Deleting…';
+      try {
+        await Sublet.post({ action: 'delete', id, ...Sublet.auth(id) });
+        Sublet.saveKey(id, null);
+        app.innerHTML = `<p class="msg">🗑️ Your listing was deleted. It'll be gone from the site in about 2 minutes.<br><a href="./">Home</a></p>`;
+      } catch (err) {
+        del.disabled = false; delete del.dataset.sure; del.textContent = 'Delete listing';
+        alert(`Couldn't delete: ${err.message || 'no connection'}`);
+      }
+    });
+  }
 </script>
 </body>
 </html>

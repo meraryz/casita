@@ -44,6 +44,36 @@ const Sublet = (() => {
     return password ? { password } : { key: myKeys()[id] || '' };
   }
 
+  // ---- The example listing on the home page (listing.html?id=demo) ----
+  // Made-up data and drawn photos, so new visitors see what a listing looks like. Messaging is turned off.
+  const DEMO = {
+    id: 'demo',
+    title: 'Bright room near Rothschild',
+    type: 'Shared apartment',
+    address: 'Lev HaIr, Tel Aviv',
+    neighborhood: 'Lev HaIr',
+    from: '2027-01-15',
+    to: '2027-03-15',
+    price: { total: 9800, perMonth: 4900, billsIncluded: true },
+    lookingFor: ['👤 Single', '🚭 No smoking', '🐾 Pets OK'],
+    place: ['🛏️ 1 private bedroom', '👥 1 other resident', '🚪 3 rooms in total', '📐 70 m²'],
+    description: [
+      "I'm traveling for two months and subletting my room in a quiet, sunny apartment, 3 minutes from Rothschild Boulevard.",
+      'My flatmate Noa works from home, is friendly and keeps the place tidy. Cafés, Carmel Market and the beach are all walking distance.',
+    ],
+    included: {
+      private: ['🛏️ Bedroom', '🛏️ Double bed', '❄️ AC', '🗄️ Closet'],
+      shared: ['🍳 Kitchen', '🚿 Bathroom', '🛋️ Living room', '📶 Wi-Fi', '🧺 Washing machine'],
+    },
+    nearby: ['🌳 Rothschild Blvd', '🛒 Carmel Market', '🏖️ Beach, 15 min walk', '🚌 Bus stop'],
+    contact: { name: 'Dana (example)', phone: '972500000000', messenger: 'example' },
+    photos: [
+      { src: 'photos/demo/1.svg', caption: 'Living room' },
+      { src: 'photos/demo/2.svg', caption: 'Your bedroom' },
+      { src: 'photos/demo/3.svg', caption: 'Kitchen' },
+    ],
+  };
+
   // ---- Loading data ----
   // All listings live in listings.json. To move to a real database later,
   // only this function needs to change.
@@ -124,7 +154,7 @@ const Sublet = (() => {
     <div class="wrap">
       <div class="hero">
         <div class="gal" tabindex="0" aria-label="Photo gallery, swipe for more photos">${slides}</div>
-        ${options.back ? `<a class="back" href="./">← All listings</a>` : ''}
+        ${options.back ? `<a class="back" href="./">← ${options.back === true ? 'All listings' : esc(options.back)}</a>` : ''}
         <span class="count"></span>
         <div class="dots" aria-hidden="true"></div>
       </div>
@@ -220,5 +250,5 @@ const Sublet = (() => {
     sync();
   }
 
-  return { PUBLISH_URL, post, myKeys, saveKey, forgetGone, auth, loadListings, loadError, render, activate, esc, money, dates };
+  return { PUBLISH_URL, DEMO, post, myKeys, saveKey, forgetGone, auth, loadListings, loadError, render, activate, esc, money, dates };
 })();

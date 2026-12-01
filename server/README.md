@@ -53,11 +53,14 @@ The URL stays the same.
 
 ## Good to know
 
-- Listings go live immediately, there's no approval. To edit or remove one, tap **Admin** at the bottom
-  of the home page and enter the `ADMIN_PASSWORD`. Changes are live ~2 minutes later.
+- Listings go live immediately, there's no approval. The home page lists all listings only for the admin:
+  tap **Admin** at the bottom and enter the `ADMIN_PASSWORD`. Everyone else only reaches a listing through
+  its link. (The list is hidden, not secret: `listings.json` itself is public.)
+- To edit or delete a listing, open it: **Edit listing / Delete listing** are at the bottom of the page for
+  the admin and the owner. Changes are live ~2 minutes later.
 - Each new listing gets a **listing key** (e.g. `K7MP-Q4XD`), shown once after posting and remembered in
-  that browser. With it, the owner can edit or delete their listing (home page → **Manage my listing**),
-  no account needed. `listings.json` only stores a fingerprint of each key (`keyHash`), made with
+  that browser. On another device the owner opens the listing → **Is this your listing?** → enters the key
+  (or enters it on the home page), no account needed. `listings.json` only stores a fingerprint of each key (`keyHash`), made with
   `KEY_SECRET`: the script creates that property by itself the first time. Don't change or delete it,
   or every existing key stops working. Lost keys: the admin can still edit or delete any listing.
 - Limits: 10 photos per listing (shrunk to ~300 KB each in the browser), 30 listings per hour in total.

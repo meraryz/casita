@@ -13,7 +13,7 @@
 <div class="create">
   <header class="top">
     <a class="brand" href="./">🏠 Sublet</a>
-    <a class="btn alt small" href="./">← All listings</a>
+    <a class="btn alt small" href="./" id="backLink">← Home</a>
   </header>
 
   <div>
@@ -104,7 +104,7 @@
     <section class="done" id="saved" hidden>
       <h2>✅ Changes saved</h2>
       <p>They'll be live on the site in about 2 minutes.</p>
-      <div class="actions"><a class="btn dark" href="./">← Back to all listings</a></div>
+      <div class="actions"><a class="btn dark" href="./" id="savedBack">← Back to the listing</a></div>
     </section>
 
     <!-- Shown after publishing -->
@@ -115,7 +115,7 @@
       <div class="keybox" id="keyBox" hidden>
         <span class="gl">Your listing key</span>
         <strong class="key" id="keyText"></strong>
-        <p>Save it. You'll need it to edit or delete your listing (home page → Manage my listing). It's also remembered on this device.</p>
+        <p>Save it. You'll need it to edit or delete your listing (open it → "Is this your listing?"). It's also remembered on this device.</p>
         <div class="actions">
           <a class="btn main small" id="keyWa" target="_blank" rel="noopener" hidden>Send it to myself on WhatsApp</a>
           <button class="btn alt small" type="button" id="keyCopy">Copy key</button>
@@ -571,7 +571,7 @@
       Sublet.saveKey(id, key);
       $('keyText').textContent = key;
       $('keyWa').hidden = !phone;
-      $('keyWa').href = `https://wa.me/${phone}?text=${encodeURIComponent(`My Sublet listing key: ${key}\n(to edit or delete "${title}": ${SITE_URL} → Manage my listing)`)}`;
+      $('keyWa').href = `https://wa.me/${phone}?text=${encodeURIComponent(`My Sublet listing key: ${key}\n(to edit or delete "${title}": ${url} → Is this your listing?)`)}`;
     }
     try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
     form.hidden = true;
@@ -738,9 +738,13 @@
     submitBtn.textContent = 'Save changes';
     document.getElementById('pickBtn').hidden = true;
     document.getElementById('photosNote').hidden = false;
+    const back = `${encodeURIComponent(editId)}/`;
+    document.getElementById('backLink').href = back;
+    document.getElementById('backLink').textContent = '← Back to the listing';
+    document.getElementById('savedBack').href = back;
     try {
       const a = Sublet.auth(editId);
-      if (!a.password && !a.key) throw new Error('To edit a listing, go to the home page, tap "Manage my listing" and enter its key.');
+      if (!a.password && !a.key) throw new Error('To edit this listing, open it, tap "Is this your listing?" and enter its key.');
       const l = (await Sublet.loadListings()).find(x => x.id === editId);
       if (!l) throw new Error("This listing isn't on the site. If you just posted it, try again in a few minutes.");
       editing = l;

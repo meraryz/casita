@@ -23,26 +23,30 @@
 <body>
 <div class="site">
   <header class="top">
-    <a class="brand" href="./">🏠 Sublet</a>
-    <div class="topbtns">
-      <button class="btn alt small" type="button" id="manageBtn">Manage my listing</button>
-      <a class="btn dark small" href="create.html">+ Create a listing</a>
+    <div>
+      <h1 class="brand">Post your apartment in under 2 minutes.</h1>
+      <p class="lead">No account needed. Share instantly to WhatsApp &amp; social media.</p>
     </div>
+    <a class="btn dark small" href="create.html">+ Create a listing</a>
   </header>
-  <p class="lead">Short-term rooms and apartments in Tel Aviv.</p>
 
-  <!-- Manage my listing: the owner enters the key they got when posting (remembered on this device). -->
+  <!-- Everyone but the admin: an example listing (made-up, see Sublet.DEMO in listing.js) -->
+  <section class="demo" id="demo" hidden>
+    <h2 class="gl">See an example listing</h2>
+    <div id="demoCard"></div>
+  </section>
+
+  <!-- Everyone but the admin: open your own listing (with its key) to see, edit or delete it. -->
   <section class="adminbar manage" id="manage" hidden>
     <ul class="mine" id="mine" hidden></ul>
     <form class="keyform" id="keyForm">
-      <label class="f">Listing key<input name="key" placeholder="e.g. K7MP-Q4XD" autocomplete="off" autocapitalize="characters" spellcheck="false" required></label>
-      <button class="btn dark small" type="submit">Open</button>
-      <button class="btn alt small" type="button" id="manageClose">Close</button>
+      <label class="f">Already posted? Enter your listing key<input name="key" placeholder="e.g. K7MP-Q4XD" autocomplete="off" autocapitalize="characters" spellcheck="false" required></label>
+      <button class="btn dark small" type="submit">Open my listing</button>
       <p class="err" id="keyErr" role="alert" hidden></p>
     </form>
   </section>
 
-  <!-- Admin view: sign in with the ADMIN_PASSWORD (server/publish.gs) to edit or delete listings. -->
+  <!-- Admin view: sign in with the ADMIN_PASSWORD (server/publish.gs) to see all listings. -->
   <form class="adminbar" id="login" hidden>
     <label class="f">Admin password<input name="password" type="password" autocomplete="current-password" required></label>
     <button class="btn dark small" type="submit">Sign in</button>
@@ -51,7 +55,7 @@
   </form>
   <div class="adminbar on" id="adminOn" hidden>
     <strong>Admin view</strong>
-    <span>Changes go live about 2 minutes after saving.</span>
+    <span>Open a listing to edit or delete it.</span>
     <button class="btn alt small" type="button" id="logout">Exit admin</button>
   </div>
 
@@ -60,82 +64,67 @@
   <p class="foot"><button class="linkbtn" type="button" id="adminBtn">Admin</button></p>
 </div>
 
-<div class="toast" role="status" id="toast"></div>
-
 <script src="listing.js"></script>
 <script>
-  const grid = document.getElementById('grid');
+  const $ = id => document.getElementById(id);
+  const grid = $('grid');
   const { esc, money, dates } = Sublet;
 
   let listings = [];
-  let password = '';
-  try { password = sessionStorage.getItem('adminPassword') || ''; } catch (e) {}
+  let password = Sublet.auth('').password || '';
+  const remember = p => { password = p; try { p ? sessionStorage.setItem('adminPassword', p) : sessionStorage.removeItem('adminPassword'); } catch (e) {} };
+  const listingUrl = id => `${encodeURIComponent(id)}/`;
 
-  const canEdit = id => password || Sublet.myKeys()[id];
-  const editUrl = id => `create.html?edit=${encodeURIComponent(id)}`;
-
-  // One card per listing, soonest move-in first. Your own listings (and all, in admin view) get Edit / Delete.
-  function card(l) {
+  // One card per listing, soonest move-in first. Only the admin sees them.
+  function card(l, href = listingUrl(l.id), badge = '') {
     const photo = l.photos?.[0]?.src || 'photos/building.svg';
-    const tools = canEdit(l.id) ? `
-      <div class="tools">
-        <a class="btn alt small" href="${editUrl(l.id)}">Edit</a>
-        <button class="btn alt small del" type="button" data-del="${esc(l.id)}">Delete</button>
-      </div>` : '';
-    return `<div class="cardw">
-      <a class="card" href="${encodeURIComponent(l.id)}/">
-        <img src="${esc(photo)}" alt="" loading="lazy">
-        <div class="cb">
-          <div class="cl"><span class="chip dark">${esc(l.type)}</span></div>
-          <h2>${esc(l.title)}</h2>
-          <span class="where">📍 ${esc(l.neighborhood)}</span>
-          <div class="row">
-            <span class="when">📅 ${dates(l)}</span>
-            <strong>${money(l.price.total)}</strong>
-          </div>
+    return `<a class="card" href="${href}">
+      <img src="${esc(photo)}" alt="" loading="lazy">
+      <div class="cb">
+        <div class="cl"><span class="chip dark">${esc(l.type)}</span>${badge}</div>
+        <h2>${esc(l.title)}</h2>
+        <span class="where">📍 ${esc(l.neighborhood)}</span>
+        <div class="row">
+          <span class="when">📅 ${dates(l)}</span>
+          <strong>${money(l.price.total)}</strong>
         </div>
-      </a>${tools}</div>`;
+      </div>
+    </a>`;
   }
 
   function draw() {
     listings.sort((a, b) => a.from.localeCompare(b.from));
-    grid.innerHTML = listings.map(card).join('') || '<p class="msg">No listings yet.</p>';
-    document.getElementById('adminOn').hidden = !password;
-    document.getElementById('adminBtn').hidden = !!password;
+    grid.innerHTML = password ? listings.map(l => card(l)).join('') || '<p class="msg">No listings yet.</p>' : '';
+    $('demo').hidden = !!password;
+    $('demoCard').innerHTML = card(Sublet.DEMO, 'listing.html?id=demo', '<span class="chip">Example</span>');
+    $('adminOn').hidden = !password;
+    $('adminBtn').hidden = !!password;
+    $('manage').hidden = !!password;
     drawMine();
   }
 
-  // ================= Manage my listing =================
-  // Listings whose key is on this device: View / Edit / Delete.
+  // ================= Your listing =================
+  // Listings whose key is on this device get a direct link.
   function drawMine() {
     const ids = Object.keys(Sublet.myKeys());
-    const mine = document.getElementById('mine');
+    const mine = $('mine');
     mine.hidden = !ids.length;
     mine.innerHTML = ids.map(id => {
       const l = listings.find(x => x.id === id);
-      return `<li><strong>${l ? esc(l.title) : 'Your new listing'}</strong>${l ? `
-        <a class="btn alt small" href="${encodeURIComponent(id)}/">View</a>
-        <a class="btn alt small" href="${editUrl(id)}">Edit</a>
-        <button class="btn alt small del" type="button" data-del="${esc(id)}">Delete</button>` :
+      return `<li><strong>${l ? esc(l.title) : 'Your new listing'}</strong>${l ?
+        `<a class="btn alt small" href="${listingUrl(id)}">Open</a>` :
         `<span>It shows up here a few minutes after posting.</span>`}</li>`;
     }).join('');
   }
-  const manage = document.getElementById('manage');
-  document.getElementById('manageBtn').addEventListener('click', () => {
-    manage.hidden = !manage.hidden;
-    if (!manage.hidden && !Object.keys(Sublet.myKeys()).length) manage.querySelector('input').focus();
-  });
-  document.getElementById('manageClose').addEventListener('click', () => { manage.hidden = true; });
-  document.getElementById('keyForm').addEventListener('submit', async e => {
+  $('keyForm').addEventListener('submit', async e => {
     e.preventDefault();
-    const form = e.target, btn = form.querySelector('[type=submit]'), err = document.getElementById('keyErr');
+    const form = e.target, btn = form.querySelector('[type=submit]'), err = $('keyErr');
     btn.disabled = true; err.hidden = true;
     try {
       const key = form.key.value.trim().toUpperCase();
       const found = await Sublet.post({ action: 'find', key });
       Sublet.saveKey(found.id, key);
-      form.reset();
-      draw();
+      location.href = listingUrl(found.id);
     } catch (x) { err.textContent = x.message || 'No connection, try again.'; err.hidden = false; }
     btn.disabled = false;
   });
@@ -147,16 +136,6 @@
   }).catch(() => Sublet.loadError(grid));
 
   // ================= Admin view =================
-  const $ = id => document.getElementById(id);
-  const toast = $('toast');
-  const say = text => {
-    toast.textContent = text;
-    toast.classList.add('show');
-    setTimeout(() => toast.classList.remove('show'), 3000);
-  };
-  const remember = p => { password = p; try { p ? sessionStorage.setItem('adminPassword', p) : sessionStorage.removeItem('adminPassword'); } catch (e) {} };
-  const showErr = (el, err) => { el.textContent = err.message || 'No connection, try again.'; el.hidden = false; };
-
   $('adminBtn').addEventListener('click', () => { $('login').hidden = false; $('login').password.focus(); });
   $('loginCancel').addEventListener('click', () => { $('login').hidden = true; });
   $('login').addEventListener('submit', async e => {
@@ -168,37 +147,10 @@
       remember(form.password.value);
       form.reset(); form.hidden = true;
       draw();
-    } catch (err) { showErr($('loginErr'), err); }
+    } catch (err) { $('loginErr').textContent = err.message || 'No connection, try again.'; $('loginErr').hidden = false; }
     btn.disabled = false;
   });
   $('logout').addEventListener('click', () => { remember(''); draw(); });
-
-  // Admin password or your listing key. The server says "Wrong password" if it was changed meanwhile: sign out.
-  async function managePost(data) {
-    try { return await Sublet.post({ ...data, ...Sublet.auth(data.id) }); }
-    catch (err) { if (err.message === 'Wrong password.') { remember(''); draw(); } throw err; }
-  }
-
-  // ---- Delete (tap twice), on a card or in "Manage my listing" ----
-  document.addEventListener('click', async e => {
-    const b = e.target.closest('[data-del]');
-    if (!b) return;
-    if (!b.dataset.sure) {
-      b.dataset.sure = '1'; b.textContent = 'Tap again to delete';
-      setTimeout(() => { if (b.isConnected && !b.disabled) { delete b.dataset.sure; b.textContent = 'Delete'; } }, 3000);
-      return;
-    }
-    b.disabled = true; b.textContent = 'Deleting…';
-    try {
-      await managePost({ action: 'delete', id: b.dataset.del });
-      listings = listings.filter(l => l.id !== b.dataset.del);
-      Sublet.saveKey(b.dataset.del, null);
-      draw(); say('Deleted. Gone from the site in about 2 minutes.');
-    } catch (err) {
-      b.disabled = false; delete b.dataset.sure; b.textContent = 'Delete';
-      say(`Couldn't delete: ${err.message || 'no connection'}`);
-    }
-  });
 </script>
 </body>
 </html>
