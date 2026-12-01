@@ -12,7 +12,6 @@
 <body>
 <div class="create">
   <header class="top">
-    <a class="brand" href="./">🏠 Sublet</a>
     <a class="btn alt small" href="./" id="backLink">← Home</a>
   </header>
 
@@ -97,6 +96,7 @@
       <p class="pubmsg" id="pubError" role="alert" hidden></p>
       <div class="actions">
         <button class="btn main" type="submit" id="submitBtn">Publish listing</button>
+        <button class="btn alt" type="button" id="previewBtn">Preview</button>
       </div>
     </form>
 
@@ -141,8 +141,12 @@
     </section>
   </div>
 
-  <aside class="pv">
-    <h3 class="gl">Live preview</h3>
+  <!-- On a computer it sits beside the form. On a phone it opens full screen from the "Preview" button. -->
+  <aside class="pv" id="pv">
+    <div class="pvtop">
+      <h3 class="gl">Live preview</h3>
+      <button class="btn alt small" type="button" id="pvClose">← Back to editing</button>
+    </div>
     <div class="frame" id="preview"></div>
   </aside>
 </div>
@@ -346,6 +350,16 @@
       form: formAnswers(),   // the answers themselves, so the admin can reopen this form to edit the listing
     };
   }
+
+  // ================= Phone: open the preview full screen =================
+  const pv = document.getElementById('pv');
+  const showPreview = open => {
+    pv.classList.toggle('open', open);
+    document.body.style.overflow = open ? 'hidden' : '';   // the form behind it doesn't scroll
+    if (open) pv.scrollTop = 0;
+  };
+  document.getElementById('previewBtn').addEventListener('click', () => showPreview(true));
+  document.getElementById('pvClose').addEventListener('click', () => showPreview(false));
 
   // ================= Keep the form and preview in sync =================
   function update() {

@@ -238,7 +238,7 @@ const Sublet = (() => {
     const n = gal.children.length;
     dots.innerHTML = '<i></i>'.repeat(n);
     function sync() {
-      const i = Math.min(n - 1, Math.max(0, Math.round(gal.scrollLeft / gal.clientWidth)));
+      const i = Math.min(n - 1, Math.max(0, Math.round(gal.scrollLeft / (gal.clientWidth || 1))));   // hidden: width 0
       [...dots.children].forEach((d, j) => d.className = j === i ? 'on' : '');
       count.textContent = `${i + 1} / ${n}`;
     }

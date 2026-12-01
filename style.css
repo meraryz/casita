@@ -181,7 +181,18 @@ form legend{font:700 17px/1 var(--f-display);padding:0 6px}
 .frame{border:1px solid var(--line);border-radius:18px;overflow:auto;max-height:calc(100vh - 60px);background:#fff}
 .frame .wrap{min-height:0;padding-bottom:0;box-shadow:none}
 .frame .bar{position:sticky}
-@media (max-width:900px){.pv{position:static}.frame{max-height:none}}
+.pvtop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#previewBtn,#pvClose{display:none}
+/* Phone: the preview hides behind a "Preview" button beside "Publish listing" and opens full screen */
+@media (max-width:900px){
+  .pv{display:none}
+  .pv.open{display:block;position:fixed;inset:0;z-index:20;overflow:auto;background:var(--paper);padding:calc(12px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px))}
+  .pv .pvtop{margin-bottom:10px}
+  .pv .pvtop .gl{margin:0}
+  .frame{max-height:none}
+  #previewBtn,#pvClose{display:inline-block}
+  .actions #submitBtn,.actions #previewBtn{flex:1}
+}
 
 /* Tap-to-pick chips (radio buttons / checkboxes dressed as buttons) */
 .ctop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 16px}
