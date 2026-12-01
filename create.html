@@ -28,7 +28,7 @@
         <legend>1. The place</legend>
         <div class="q full"><span class="ql" id="q-type">What are you renting out?</span>
           <div class="opts big" id="o-type" role="group" aria-labelledby="q-type"></div></div>
-        <label class="f">City<input name="city" value="Tel Aviv" placeholder="e.g. Tel Aviv"></label>
+        <label class="f">City<input name="city" required placeholder="e.g. Tel Aviv"></label>
         <label class="f"><span>Neighborhood <small>optional</small></span><input name="hood" placeholder="e.g. Florentin"></label>
         <label class="f"><span>Street <small>optional</small></span><input name="street" placeholder="e.g. Ben Yehuda St"></label>
         <label class="f"><span>Apartment size in m² <small>optional</small></span><input name="size" type="number" min="0" inputmode="numeric" placeholder="e.g. 60"></label>
@@ -267,7 +267,8 @@
     const shared = one('type') === 'Shared apartment';
     const hood = f.hood.value.trim();
     const city = f.city.value.trim();
-    const where = hood || city || 'Tel Aviv';
+    const where = hood || city;
+    const inWhere = where ? ` in ${where}` : '';
     const rooms = Number(f.rooms.value) || 1;   // Israeli count: bedrooms + living room, halves allowed
     const studio = !shared && rooms < 1.5;      // a studio is a 1-room apartment
     const type = !one('type') ? '' : shared ? 'Shared apartment' : studio ? 'Studio' : 'Entire apartment';
@@ -288,9 +289,9 @@
 
     // Title, written for them (they can change it under "optional").
     const autoTitle = !type ? '' :
-      studio ? `Studio in ${where}` :
-      !shared ? `Entire ${rooms}-room apartment in ${where}` :
-      `Private room in a shared apartment in ${where}`;
+      studio ? `Studio${inWhere}` :
+      !shared ? `Entire ${rooms}-room apartment${inWhere}` :
+      `Private room in a shared apartment${inWhere}`;
     document.getElementById('titleInput').placeholder = autoTitle;
 
     // "The place" chips
@@ -504,6 +505,7 @@
   }
   function check() {
     if (!one('type')) return problem(f.type[0], 'Pick what you are renting out');
+    if (!f.city.value.trim()) return problem(f.city, 'Write the city');
     if (!f.from.value) return problem(f.from, 'Pick the start date');
     if (!f.to.value) return problem(f.to, 'Pick the end date');
     if (!datesOk()) return problem(f.to, 'The end date must be after the start date');
