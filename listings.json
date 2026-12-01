@@ -242,7 +242,9 @@
       "perMonth": 5000,
       "billsIncluded": false
     },
-    "lookingFor": [],
+    "lookingFor": [
+      "🚭 No smoking"
+    ],
     "place": [
       "🚪 3 rooms"
     ],
@@ -289,6 +291,9 @@
       "amen": [
         "🛋️ Furnished",
         "❄️ AC"
+      ],
+      "who": [
+        "🚭 No smoking"
       ],
       "name": "Jack",
       "phone": "0500000000",
