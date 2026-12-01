@@ -3,90 +3,91 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Create a listing · Sublet</title>
+<title data-he="פרסום מודעה · Sublet">Create a listing · Sublet</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=DM+Sans:wght@400;500;700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="create">
   <header class="top">
-    <a class="btn alt small" href="./" id="backLink">← Home</a>
+    <a class="btn alt small" href="./" id="backLink" data-he="→ דף הבית">← Home</a>
+    <button class="langbtn" type="button"></button>
   </header>
 
   <div>
     <div class="ctop">
-      <h1 class="ctitle">Post your sublet</h1>
-      <button class="btn alt small" type="button" id="clear">Clear form</button>
+      <h1 class="ctitle" data-he="פרסום סאבלט">Post your sublet</h1>
+      <button class="btn alt small" type="button" id="clear" data-he="ניקוי הטופס">Clear form</button>
     </div>
 
     <!-- The tap options (amenities, parking...) are lists in the script below: edit them there. -->
     <form id="form" novalidate>
       <fieldset>
-        <legend>1. The place</legend>
-        <div class="q full"><span class="ql" id="q-type">What are you renting out?</span>
+        <legend data-he="1. הדירה">1. The place</legend>
+        <div class="q full"><span class="ql" id="q-type" data-he="מה משכירים?">What are you renting out?</span>
           <div class="opts big" id="o-type" role="group" aria-labelledby="q-type"></div></div>
-        <label class="f">City<input name="city" required placeholder="e.g. Tel Aviv"></label>
-        <label class="f"><span>Neighborhood <small>optional</small></span><input name="hood" placeholder="e.g. Florentin"></label>
-        <label class="f"><span>Street <small>optional</small></span><input name="street" placeholder="e.g. Ben Yehuda St"></label>
-        <label class="f"><span>Apartment size in m² <small>optional</small></span><input name="size" type="number" min="0" inputmode="numeric" placeholder="e.g. 60"></label>
-        <div class="q" id="q-rooms"><span class="ql">Rooms in the apartment</span>
-          <div class="step"><button type="button" data-step="rooms" data-d="-0.5" aria-label="Fewer rooms">−</button><input name="rooms" type="number" min="1" max="9" step="0.5" value="3" inputmode="decimal" aria-label="Rooms"><button type="button" data-step="rooms" data-d="0.5" aria-label="More rooms">+</button></div></div>
-        <div class="q" id="q-others"><span class="ql">Other people living there</span>
-          <div class="step"><button type="button" data-step="others" data-d="-1" aria-label="Fewer people">−</button><input name="others" type="number" min="0" max="9" value="1" inputmode="numeric" aria-label="Other people"><button type="button" data-step="others" data-d="1" aria-label="More people">+</button></div></div>
-        <label class="f" id="q-roomSize"><span>Room size in m² <small>optional</small></span><input name="roomSize" type="number" min="0" inputmode="numeric" placeholder="e.g. 12"></label>
+        <label class="f" data-he="עיר">City<input name="city" required placeholder="e.g. Tel Aviv" data-he-ph="למשל תל אביב"></label>
+        <label class="f"><span data-he="שכונה">Neighborhood <small data-he="רשות">optional</small></span><input name="hood" placeholder="e.g. Florentin" data-he-ph="למשל פלורנטין"></label>
+        <label class="f"><span data-he="רחוב">Street <small data-he="רשות">optional</small></span><input name="street" placeholder="e.g. Ben Yehuda St" data-he-ph="למשל בן יהודה"></label>
+        <label class="f"><span data-he="גודל הדירה במ״ר">Apartment size in m² <small data-he="רשות">optional</small></span><input name="size" type="number" min="0" inputmode="numeric" placeholder="e.g. 60" data-he-ph="למשל 60"></label>
+        <div class="q" id="q-rooms"><span class="ql" data-he="חדרים בדירה">Rooms in the apartment</span>
+          <div class="step"><button type="button" data-step="rooms" data-d="-0.5" aria-label="Fewer rooms" data-he-label="פחות חדרים">−</button><input name="rooms" type="number" min="1" max="9" step="0.5" value="3" inputmode="decimal" aria-label="Rooms" data-he-label="חדרים"><button type="button" data-step="rooms" data-d="0.5" aria-label="More rooms" data-he-label="יותר חדרים">+</button></div></div>
+        <div class="q" id="q-others"><span class="ql" data-he="עוד אנשים שגרים בדירה">Other people living there</span>
+          <div class="step"><button type="button" data-step="others" data-d="-1" aria-label="Fewer people" data-he-label="פחות אנשים">−</button><input name="others" type="number" min="0" max="9" value="1" inputmode="numeric" aria-label="Other people" data-he-label="עוד אנשים"><button type="button" data-step="others" data-d="1" aria-label="More people" data-he-label="יותר אנשים">+</button></div></div>
+        <label class="f" id="q-roomSize"><span data-he="גודל החדר במ״ר">Room size in m² <small data-he="רשות">optional</small></span><input name="roomSize" type="number" min="0" inputmode="numeric" placeholder="e.g. 12" data-he-ph="למשל 12"></label>
       </fieldset>
 
       <fieldset>
-        <legend>2. Dates and price</legend>
-        <label class="f">From<input name="from" type="date" required></label>
-        <label class="f">Until<input name="to" type="date" required></label>
-        <label class="f">Price (₪)<input name="price" type="number" min="1" inputmode="numeric" required placeholder="e.g. 4500"></label>
-        <div class="q"><span class="ql" id="q-unit">Per</span>
+        <legend data-he="2. תאריכים ומחיר">2. Dates and price</legend>
+        <label class="f" data-he="מתאריך">From<input name="from" type="date" required></label>
+        <label class="f" data-he="עד תאריך">Until<input name="to" type="date" required></label>
+        <label class="f" data-he="מחיר (₪)">Price (₪)<input name="price" type="number" min="1" inputmode="numeric" required placeholder="e.g. 4500" data-he-ph="למשל 4500"></label>
+        <div class="q"><span class="ql" id="q-unit" data-he="לפי">Per</span>
           <div class="opts" id="o-unit" role="group" aria-labelledby="q-unit"></div></div>
         <p class="total full" id="total" aria-live="polite"></p>
-        <label class="check full"><input name="bills" type="checkbox" value="yes"> Bills included (electricity, water, internet…)</label>
+        <label class="check full" data-he="כולל חשבונות (חשמל, מים, אינטרנט…)"><input name="bills" type="checkbox" value="yes"> Bills included (electricity, water, internet…)</label>
       </fieldset>
 
       <fieldset>
-        <legend>3. What's there</legend>
-        <div class="q full" id="q-bath"><span class="ql" id="l-bath">Bathroom</span>
+        <legend data-he="3. מה יש">3. What's there</legend>
+        <div class="q full" id="q-bath"><span class="ql" id="l-bath" data-he="חדר רחצה">Bathroom</span>
           <div class="opts" id="o-bath" role="group" aria-labelledby="l-bath"></div></div>
-        <div class="q full"><span class="ql" id="l-amen">Tap what you have</span>
+        <div class="q full"><span class="ql" id="l-amen" data-he="סמנו מה יש">Tap what you have</span>
           <div class="opts" id="o-amen" role="group" aria-labelledby="l-amen"></div></div>
-        <div class="q full" id="q-mine" hidden><span class="ql" id="l-mine">Which of these are just for the renter?</span>
+        <div class="q full" id="q-mine" hidden><span class="ql" id="l-mine" data-he="מה מאלה רק לשוכר/ת?">Which of these are just for the renter?</span>
           <div class="opts" id="o-mine" role="group" aria-labelledby="l-mine"></div></div>
-        <div class="q full"><span class="ql" id="l-parking">Parking</span>
+        <div class="q full"><span class="ql" id="l-parking" data-he="חניה">Parking</span>
           <div class="opts" id="o-parking" role="group" aria-labelledby="l-parking"></div></div>
-        <div class="q full"><span class="ql" id="l-shelter">Safe room / shelter</span>
+        <div class="q full"><span class="ql" id="l-shelter" data-he="ממ״ד / מקלט">Safe room / shelter</span>
           <div class="opts" id="o-shelter" role="group" aria-labelledby="l-shelter"></div></div>
       </fieldset>
 
       <fieldset>
-        <legend>4. Who can rent it <small>optional</small></legend>
-        <div class="q full"><div class="opts" id="o-who" role="group" aria-label="Who can rent it"></div></div>
+        <legend data-he="4. למי מתאים">4. Who can rent it <small data-he="רשות">optional</small></legend>
+        <div class="q full"><div class="opts" id="o-who" role="group" aria-label="Who can rent it" data-he-label="למי מתאים"></div></div>
       </fieldset>
 
       <fieldset id="photosBox">
-        <legend>5. Photos <small>optional</small></legend>
-        <p class="full editnote" id="photosNote" hidden>Photos can't be changed when editing.</p>
-        <label class="pickbtn full" id="pickBtn"><input id="pick" type="file" accept="image/*" multiple>📷 Add photos</label>
+        <legend data-he="5. תמונות">5. Photos <small data-he="רשות">optional</small></legend>
+        <p class="full editnote" id="photosNote" hidden data-he="אי אפשר לשנות תמונות בעריכה.">Photos can't be changed when editing.</p>
+        <label class="pickbtn full" id="pickBtn" data-he="📷 הוספת תמונות"><input id="pick" type="file" accept="image/*" multiple>📷 Add photos</label>
         <ul class="pics" id="pics"></ul>
       </fieldset>
 
       <fieldset>
-        <legend>6. Your details</legend>
-        <label class="f full">Your name<input name="name" required placeholder="e.g. Michal" autocomplete="given-name"></label>
-        <label class="f">WhatsApp number<input name="phone" type="tel" placeholder="e.g. 050-1234567" autocomplete="tel"></label>
-        <label class="f">Facebook username<input name="messenger" placeholder="e.g. michal.cohen" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+        <legend data-he="6. הפרטים שלך">6. Your details</legend>
+        <label class="f full" data-he="השם שלך">Your name<input name="name" required placeholder="e.g. Michal" data-he-ph="למשל מיכל" autocomplete="given-name"></label>
+        <label class="f" data-he="מספר וואטסאפ">WhatsApp number<input name="phone" type="tel" placeholder="e.g. 050-1234567" data-he-ph="למשל 050-1234567" autocomplete="tel"></label>
+        <label class="f" data-he="שם משתמש בפייסבוק">Facebook username<input name="messenger" placeholder="e.g. michal.cohen" data-he-ph="למשל michal.cohen" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
       </fieldset>
 
       <details class="more">
-        <summary>Add a description or change the title <small>(optional)</small></summary>
+        <summary data-he="הוספת תיאור או שינוי הכותרת">Add a description or change the title <small data-he="(רשות)">(optional)</small></summary>
         <div class="moreb">
-          <label class="f">Title<input name="title" id="titleInput"></label>
-          <label class="f">Description<textarea name="description" rows="4" placeholder="e.g. Quiet room, 5 minutes from the beach. My flatmate is a nice guy who works from home."></textarea></label>
+          <label class="f" data-he="כותרת">Title<input name="title" id="titleInput"></label>
+          <label class="f" data-he="תיאור">Description<textarea data-he-ph="למשל חדר שקט, 5 דקות מהים. השותף שלי בחור נחמד שעובד מהבית." name="description" rows="4" placeholder="e.g. Quiet room, 5 minutes from the beach. My flatmate is a nice guy who works from home."></textarea></label>
         </div>
       </details>
 
@@ -95,16 +96,16 @@
 
       <p class="pubmsg" id="pubError" role="alert" hidden></p>
       <div class="actions">
-        <button class="btn main" type="submit" id="submitBtn">Publish listing</button>
-        <button class="btn alt" type="button" id="previewBtn">Preview</button>
+        <button class="btn main" type="submit" id="submitBtn" data-he="פרסום המודעה">Publish listing</button>
+        <button class="btn alt" type="button" id="previewBtn" data-he="תצוגה מקדימה">Preview</button>
       </div>
     </form>
 
     <!-- Admin edit: shown after saving -->
     <section class="done" id="saved" hidden>
-      <h2>✅ Changes saved</h2>
-      <p>They'll be live on the site in about 2 minutes.</p>
-      <div class="actions"><a class="btn dark" href="./" id="savedBack">← Back to the listing</a></div>
+      <h2 data-he="✅ השינויים נשמרו">✅ Changes saved</h2>
+      <p data-he="הם יופיעו באתר בעוד כ-2 דקות.">They'll be live on the site in about 2 minutes.</p>
+      <div class="actions"><a class="btn dark" href="./" id="savedBack" data-he="→ חזרה למודעה">← Back to the listing</a></div>
     </section>
 
     <!-- Shown after publishing -->
@@ -113,17 +114,17 @@
       <p id="pubText"></p>
       <p class="link" id="pubLinkRow" hidden><a id="pubLink" href="#"></a></p>
       <div class="keybox" id="keyBox" hidden>
-        <span class="gl">Your listing key</span>
+        <span class="gl" data-he="קוד המודעה שלך">Your listing key</span>
         <strong class="key" id="keyText"></strong>
-        <p>Save it. You'll need it to edit or delete your listing (open it → "Is this your listing?"). It's also remembered on this device.</p>
+        <p data-he='שמרו אותו. צריך אותו כדי לערוך או למחוק את המודעה (פותחים אותה ← "המודעה שלך?"). הוא גם נשמר במכשיר הזה.'>Save it. You'll need it to edit or delete your listing (open it → "Is this your listing?"). It's also remembered on this device.</p>
         <div class="actions">
-          <a class="btn main small" id="keyWa" target="_blank" rel="noopener" hidden>Send it to myself on WhatsApp</a>
-          <button class="btn alt small" type="button" id="keyCopy">Copy key</button>
+          <a class="btn main small" id="keyWa" target="_blank" rel="noopener" hidden data-he="שליחה לעצמי בוואטסאפ">Send it to myself on WhatsApp</a>
+          <button class="btn alt small" type="button" id="keyCopy" data-he="העתקת הקוד">Copy key</button>
         </div>
       </div>
       <div class="actions">
-        <a class="btn main" id="pubShare" target="_blank" rel="noopener" hidden>Share on WhatsApp</a>
-        <button class="btn alt" type="button" id="another">Post another</button>
+        <a class="btn main" id="pubShare" target="_blank" rel="noopener" hidden data-he="שיתוף בוואטסאפ">Share on WhatsApp</a>
+        <button class="btn alt" type="button" id="another" data-he="פרסום מודעה נוספת">Post another</button>
       </div>
     </section>
 
@@ -144,8 +145,8 @@
   <!-- On a computer it sits beside the form. On a phone it opens full screen from the "Preview" button. -->
   <aside class="pv" id="pv">
     <div class="pvtop">
-      <h3 class="gl">Live preview</h3>
-      <button class="btn alt small" type="button" id="pvClose">← Back to editing</button>
+      <h3 class="gl" data-he="תצוגה מקדימה">Live preview</h3>
+      <button class="btn alt small" type="button" id="pvClose" data-he="→ חזרה לעריכה">← Back to editing</button>
     </div>
     <div class="frame" id="preview"></div>
   </aside>
@@ -157,6 +158,7 @@
   // The Google Apps Script web app URL (see server/README.md). Leave empty to get the
   // listing data to add to listings.json by hand instead.
   const PUBLISH_URL = Sublet.PUBLISH_URL;
+  const { t } = Sublet;   // t('English', 'עברית')
   const SITE_URL = 'https://meraryz.github.io/sublet/';
   const GITHUB_REPO = 'meraryz/sublet';   // used to see when the new listing has finished publishing
   const MAX_PHOTOS = 10;
@@ -164,15 +166,15 @@
   // ================= Options people tap. Edit these lists to change the form. =================
   const OPTIONS = {
     type: [
-      { value: 'Shared apartment', label: '🚪 A room in my apartment' },
-      { value: 'Entire apartment', label: '🏠 The whole apartment' },
+      { value: 'Shared apartment', label: '🚪 A room in my apartment', he: '🚪 חדר בדירה שלי' },
+      { value: 'Entire apartment', label: '🏠 The whole apartment', he: '🏠 כל הדירה' },
     ],
     // Room in a shared apartment only: is it just for the renter, or shared with flatmates?
-    bath: [{ value: 'private', label: 'Private' }, { value: 'shared', label: 'Shared' }],
+    bath: [{ value: 'private', label: 'Private', he: 'פרטי' }, { value: 'shared', label: 'Shared', he: 'משותף' }],
     unit: [
-      { value: 'month', label: 'Month' },
-      { value: 'night', label: 'Night' },
-      { value: 'total', label: 'Whole stay' },
+      { value: 'month', label: 'Month', he: 'חודש' },
+      { value: 'night', label: 'Night', he: 'לילה' },
+      { value: 'total', label: 'Whole stay', he: 'כל התקופה' },
     ],
     // split: in a shared apartment, picking it asks "Which of these are just for the renter?"
     amen: [
@@ -184,25 +186,27 @@
       '🛗 Elevator',
     ],
     parking: [
-      { value: 'private', label: '🅿️ Private spot' },
-      { value: 'street', label: 'Street parking' },
-      { value: 'paid', label: 'Paid lot nearby' },
+      { value: 'private', label: '🅿️ Private spot', he: '🅿️ חניה פרטית' },
+      { value: 'street', label: 'Street parking', he: 'חניה ברחוב' },
+      { value: 'paid', label: 'Paid lot nearby', he: 'חניון בתשלום בסביבה' },
     ],
     shelter: [
-      { value: 'mamad', label: 'In the apartment (Mamad)' },
-      { value: 'building', label: 'In the building' },
-      { value: 'nearby', label: 'Public shelter nearby' },
+      { value: 'mamad', label: 'In the apartment (Mamad)', he: 'בדירה (ממ״ד)' },
+      { value: 'building', label: 'In the building', he: 'בבניין' },
+      { value: 'nearby', label: 'Public shelter nearby', he: 'מקלט ציבורי קרוב' },
     ],
     who: ['👤 Single', '👥 Couple', '🚺 Women only', '🚹 Men only', '🎓 Students', '🚭 No smoking', '🐾 Pets welcome', '🚫 No pets'],
   };
   // Picking one of these un-picks the other.
   const OPPOSITES = [['🚺 Women only', '🚹 Men only'], ['🐾 Pets welcome', '🚫 No pets']];
 
+  // Values are always English (that's what the listing saves). Hebrew labels: `he`, or the Sublet.tx dictionary.
+
   // ================= Draw the tap buttons =================
   // single: radio buttons (pick one). Otherwise checkboxes (pick many). Both look like chips.
   function drawOptions(name, list, { single = false, required = false } = {}) {
     document.getElementById('o-' + name).innerHTML = list.map(o => {
-      const value = o.value ?? o, label = o.label ?? value;
+      const value = o.value ?? o, label = Sublet.lang === 'he' ? o.he ?? Sublet.tx(value) : o.label ?? value;
       return `<label class="opt"><input type="${single ? 'radio' : 'checkbox'}" name="${name}" value="${Sublet.esc(value)}"${required ? ' required' : ''}><span>${Sublet.esc(label)}</span></label>`;
     }).join('');
   }
@@ -296,7 +300,7 @@
       studio ? `Studio${inWhere}` :
       !shared ? `Entire ${rooms}-room apartment${inWhere}` :
       `Private room in a shared apartment${inWhere}`;
-    document.getElementById('titleInput').placeholder = autoTitle;
+    document.getElementById('titleInput').placeholder = Sublet.tx(autoTitle);
 
     // "The place" chips
     const place =
@@ -383,8 +387,10 @@
     const total = document.getElementById('total');
     if (!p.total || unit === 'total') total.textContent = '';
     else total.textContent = unit === 'night'
-      ? `= ${Sublet.money(p.total)} total for ${plural(nights(f.from.value, f.to.value), 'night')}`
-      : `= ${Sublet.money(p.total)} total for ${Math.round(months(f.from.value, f.to.value) * 10) / 10} months`;
+      ? t(`= ${Sublet.money(p.total)} total for ${plural(nights(f.from.value, f.to.value), 'night')}`,
+          `= ${Sublet.money(p.total)} סה״כ ל-${nights(f.from.value, f.to.value)} לילות`)
+      : t(`= ${Sublet.money(p.total)} total for ${Math.round(months(f.from.value, f.to.value) * 10) / 10} months`,
+          `= ${Sublet.money(p.total)} סה״כ ל-${Math.round(months(f.from.value, f.to.value) * 10) / 10} חודשים`);
 
     // The preview shows photos straight from this device (when editing: the listing's own photos).
     listing.photos = editing ? editing.photos || [] : photos.map(p => ({ src: p.url, caption: p.caption }));
@@ -402,8 +408,8 @@
     picsList.innerHTML = photos.map((p, i) => `
       <li>
         <img src="${p.url}" alt="">
-        <input value="${Sublet.esc(p.caption)}" data-i="${i}" aria-label="Caption for photo ${i + 1}" placeholder="${i === 0 ? 'Cover photo · caption (optional)' : 'Caption (optional)'}">
-        <button type="button" data-remove="${i}" aria-label="Remove photo ${i + 1}">✕</button>
+        <input value="${Sublet.esc(p.caption)}" data-i="${i}" aria-label="${t('Caption for photo', 'כיתוב לתמונה')} ${i + 1}" placeholder="${i === 0 ? t('Cover photo · caption (optional)', 'תמונה ראשית · כיתוב (רשות)') : t('Caption (optional)', 'כיתוב (רשות)')}">
+        <button type="button" data-remove="${i}" aria-label="${t('Remove photo', 'הסרת תמונה')} ${i + 1}">✕</button>
       </li>`).join('');
   }
   document.getElementById('pick').addEventListener('change', e => {
@@ -501,11 +507,11 @@
   let clearTimer;
   clearBtn.addEventListener('click', () => {
     if (!clearTimer) {
-      clearBtn.textContent = 'Tap again to clear';
-      clearTimer = setTimeout(() => { clearTimer = null; clearBtn.textContent = 'Clear form'; }, 3000);
+      clearBtn.textContent = t('Tap again to clear', 'הקישו שוב לניקוי');
+      clearTimer = setTimeout(() => { clearTimer = null; clearBtn.textContent = t('Clear form', 'ניקוי הטופס'); }, 3000);
       return;
     }
-    clearTimeout(clearTimer); clearTimer = null; clearBtn.textContent = 'Clear form';
+    clearTimeout(clearTimer); clearTimer = null; clearBtn.textContent = t('Clear form', 'ניקוי הטופס');
     clearForm();
   });
 
@@ -518,18 +524,18 @@
     return false;
   }
   function check() {
-    if (!one('type')) return problem(f.type[0], 'Pick what you are renting out');
-    if (!f.city.value.trim()) return problem(f.city, 'Write the city');
-    if (!f.from.value) return problem(f.from, 'Pick the start date');
-    if (!f.to.value) return problem(f.to, 'Pick the end date');
-    if (!datesOk()) return problem(f.to, 'The end date must be after the start date');
-    if (!(Number(f.price.value) > 0)) return problem(f.price, 'Write the price');
-    if (!f.name.value.trim()) return problem(f.name, 'Write your name');
+    if (!one('type')) return problem(f.type[0], t('Pick what you are renting out', 'בחרו מה משכירים'));
+    if (!f.city.value.trim()) return problem(f.city, t('Write the city', 'כתבו את העיר'));
+    if (!f.from.value) return problem(f.from, t('Pick the start date', 'בחרו תאריך התחלה'));
+    if (!f.to.value) return problem(f.to, t('Pick the end date', 'בחרו תאריך סיום'));
+    if (!datesOk()) return problem(f.to, t('The end date must be after the start date', 'תאריך הסיום צריך להיות אחרי תאריך ההתחלה'));
+    if (!(Number(f.price.value) > 0)) return problem(f.price, t('Write the price', 'כתבו את המחיר'));
+    if (!f.name.value.trim()) return problem(f.name, t('Write your name', 'כתבו את השם שלך'));
     const phone = phoneDigits(f.phone.value), fb = fbUsername(f.messenger.value);
-    if (!phone && !fb) return problem(f.phone, 'Add a WhatsApp number or a Facebook username, so renters can reach you');
-    if (phone && phone.length < 11) return problem(f.phone, 'Check the WhatsApp number, e.g. 050-1234567');
+    if (!phone && !fb) return problem(f.phone, t('Add a WhatsApp number or a Facebook username, so renters can reach you', 'הוסיפו מספר וואטסאפ או שם משתמש בפייסבוק, כדי שיוכלו לפנות אליך'));
+    if (phone && phone.length < 11) return problem(f.phone, t('Check the WhatsApp number, e.g. 050-1234567', 'בדקו את מספר הוואטסאפ, למשל 050-1234567'));
     if (/\s/.test(f.messenger.value.trim()) || (f.messenger.value.trim() && fb.length < 3))
-      return problem(f.messenger, 'Write your Facebook username (from your profile link), not your name. E.g. michal.cohen');
+      return problem(f.messenger, t('Write your Facebook username (from your profile link), not your name. E.g. michal.cohen', 'כתבו את שם המשתמש בפייסבוק (מהקישור לפרופיל), לא את השם. למשל michal.cohen'));
     return true;
   }
 
@@ -553,24 +559,24 @@
     submitBtn.disabled = true;
     pubError.hidden = true;
     try {
-      submitBtn.textContent = photos.length ? 'Preparing photos…' : 'Publishing…';
+      submitBtn.textContent = photos.length ? t('Preparing photos…', 'מכין תמונות…') : t('Publishing…', 'מפרסם…');
       const photoData = [];
       for (const p of photos) photoData.push({ data: await shrink(p.file), caption: p.caption });
-      submitBtn.textContent = 'Publishing…';
+      submitBtn.textContent = t('Publishing…', 'מפרסם…');
       // Sent as plain text so the browser sends it straight to Google (no extra permission check).
       const res = await fetch(PUBLISH_URL, {
         method: 'POST',
         body: JSON.stringify({ listing, photos: photoData, trap: f.trap.value }),
       });
       const result = await res.json();
-      if (!result.ok) throw new Error(result.error);
+      if (!result.ok) throw new Error(Sublet.tx(result.error));
       showPublished(result.id, listing.title, result.key, listing.contact.phone);
     } catch (err) {
-      pubError.textContent = `Couldn't publish: ${err.message || 'no connection'}. Your details are saved, try again.`;
+      pubError.textContent = `${t("Couldn't publish", 'הפרסום נכשל')}: ${err.message || Sublet.noConnection()} ${t('Your details are saved, try again.', 'הפרטים שלך נשמרו, נסו שוב.')}`;
       pubError.hidden = false;
     } finally {
       submitBtn.disabled = false;
-      submitBtn.textContent = 'Publish listing';
+      submitBtn.textContent = t('Publish listing', 'פרסום המודעה');
     }
   }
 
@@ -587,14 +593,15 @@
       Sublet.saveKey(id, key);
       $('keyText').textContent = key;
       $('keyWa').hidden = !phone;
-      $('keyWa').href = `https://wa.me/${phone}?text=${encodeURIComponent(`My Sublet listing key: ${key}\n(to edit or delete "${title}": ${url} → Is this your listing?)`)}`;
+      $('keyWa').href = `https://wa.me/${phone}?text=${encodeURIComponent(t(`My Sublet listing key: ${key}\n(to edit or delete "${title}": ${url} → Is this your listing?)`,
+      `קוד המודעה שלי ב-Sublet: ${key}\n(לעריכה או מחיקה של "${Sublet.tx(title)}": ${url} ← "המודעה שלך?")`))}`;
     }
     try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
     form.hidden = true;
     clearBtn.hidden = true;
     published.hidden = false;
-    $('pubTitle').textContent = '⏳ Publishing your listing…';
-    $('pubText').textContent = 'Your link will be ready in about a minute. Keep this page open.';
+    $('pubTitle').textContent = t('⏳ Publishing your listing…', '⏳ המודעה מתפרסמת…');
+    $('pubText').textContent = t('Your link will be ready in about a minute. Keep this page open.', 'הקישור יהיה מוכן בעוד כדקה. השאירו את העמוד פתוח.');
     $('pubLinkRow').hidden = true;
     $('pubShare').hidden = true;
     published.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -602,8 +609,8 @@
     const started = Date.now();
     const commitMessage = `Add listing: ${title}`;   // the server commits with this message
     function ready() {
-      $('pubTitle').textContent = '✅ Your listing is live!';
-      $('pubText').textContent = 'Share it on WhatsApp, the preview with photo and price will show up:';
+      $('pubTitle').textContent = t('✅ Your listing is live!', '✅ המודעה באוויר!');
+      $('pubText').textContent = t('Share it on WhatsApp, the preview with photo and price will show up:', 'שתפו בוואטסאפ, תופיע תצוגה עם תמונה ומחיר:');
       $('pubLink').href = url;
       $('pubLink').textContent = url.replace('https://', '');
       $('pubShare').href = `https://wa.me/?text=${encodeURIComponent(url)}`;
@@ -630,9 +637,9 @@
   }
 
   document.getElementById('keyCopy').addEventListener('click', async e => {
-    try { await navigator.clipboard.writeText(document.getElementById('keyText').textContent); e.target.textContent = 'Copied ✓'; }
-    catch (err) { e.target.textContent = 'Select the key and copy it'; }
-    setTimeout(() => e.target.textContent = 'Copy key', 2500);
+    try { await navigator.clipboard.writeText(document.getElementById('keyText').textContent); e.target.textContent = t('Copied ✓', 'הועתק ✓'); }
+    catch (err) { e.target.textContent = t('Select the key and copy it', 'סמנו את הקוד והעתיקו'); }
+    setTimeout(() => e.target.textContent = t('Copy key', 'העתקת הקוד'), 2500);
   });
 
   document.getElementById('another').addEventListener('click', () => {
@@ -661,7 +668,7 @@
   document.getElementById('copy').addEventListener('click', async e => {
     try {
       await navigator.clipboard.writeText(document.getElementById('json').textContent);
-      e.target.textContent = 'Copied ✓';
+      e.target.textContent = t('Copied ✓', 'הועתק ✓');
     } catch (err) {
       e.target.textContent = 'Select the text below and copy it';
     }
@@ -732,37 +739,37 @@
   async function saveEdit(listing) {
     submitBtn.disabled = true;
     pubError.hidden = true;
-    submitBtn.textContent = 'Saving…';
+    submitBtn.textContent = t('Saving…', 'שומר…');
     try {
       await Sublet.post({ action: 'update', id: editing.id, listing: addExtras(listing), ...Sublet.auth(editing.id) });
       form.hidden = true;
       document.getElementById('saved').hidden = false;
       scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
-      pubError.textContent = `Couldn't save: ${err.message || 'no connection'}`;
+      pubError.textContent = `${t("Couldn't save", 'השמירה נכשלה')}: ${err.message || Sublet.noConnection()}`;
       pubError.hidden = false;
     } finally {
       submitBtn.disabled = false;
-      submitBtn.textContent = 'Save changes';
+      submitBtn.textContent = t('Save changes', 'שמירת השינויים');
     }
   }
 
   async function startEdit() {
-    document.title = 'Edit listing · Sublet';
-    document.querySelector('.ctitle').textContent = 'Edit listing';
+    document.title = t('Edit listing · Sublet', 'עריכת מודעה · Sublet');
+    document.querySelector('.ctitle').textContent = t('Edit listing', 'עריכת המודעה');
     clearBtn.hidden = true;
-    submitBtn.textContent = 'Save changes';
+    submitBtn.textContent = t('Save changes', 'שמירת השינויים');
     document.getElementById('pickBtn').hidden = true;
     document.getElementById('photosNote').hidden = false;
     const back = `${encodeURIComponent(editId)}/`;
     document.getElementById('backLink').href = back;
-    document.getElementById('backLink').textContent = '← Back to the listing';
+    document.getElementById('backLink').textContent = t('← Back to the listing', '→ חזרה למודעה');
     document.getElementById('savedBack').href = back;
     try {
       const a = Sublet.auth(editId);
-      if (!a.password && !a.key) throw new Error('To edit this listing, open it, tap "Is this your listing?" and enter its key.');
+      if (!a.password && !a.key) throw new Error(t('To edit this listing, open it, tap "Is this your listing?" and enter its key.', 'כדי לערוך את המודעה, פתחו אותה, הקישו "המודעה שלך?" והזינו את הקוד.'));
       const l = (await Sublet.loadListings()).find(x => x.id === editId);
-      if (!l) throw new Error("This listing isn't on the site. If you just posted it, try again in a few minutes.");
+      if (!l) throw new Error(t("This listing isn't on the site. If you just posted it, try again in a few minutes.", 'המודעה לא נמצאת באתר. אם פרסמת אותה עכשיו, נסו שוב בעוד כמה דקות.'));
       editing = l;
       form.reset();
       fillForm(l.form || answersFromListing(l));

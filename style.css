@@ -13,8 +13,8 @@
   --yes:#1c7d4c;
   --no:#b03a2a;
   --wa:#1f9d55;
-  --f-display:'Bricolage Grotesque',system-ui,sans-serif;
-  --f-body:'DM Sans',system-ui,sans-serif;
+  --f-display:'Bricolage Grotesque','Rubik',system-ui,sans-serif;
+  --f-body:'DM Sans','Rubik',system-ui,sans-serif;
   color-scheme:light;
 }
 *{box-sizing:border-box}
@@ -42,14 +42,14 @@ a{color:var(--sea)}
 /* One column, 480px max: photos, title + key facts, description, included, sticky action bar. */
 .wrap{max-width:480px;margin:0 auto;background:#fff;min-height:100vh;padding-bottom:96px;box-shadow:0 0 0 1px var(--line)}
 .hero{position:relative;aspect-ratio:1200/630;background:var(--sea-soft);overflow:hidden}
-.gal{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.gal{direction:ltr;display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .gal::-webkit-scrollbar{display:none}
 .gal:focus-visible{outline:3px solid var(--sun);outline-offset:-3px}
 .slide{position:relative;flex:0 0 100%;height:100%;scroll-snap-align:center}
 .slide img{display:block;width:100%;height:100%;object-fit:cover}
 .cap,.count,.back{position:absolute;background:rgba(18,38,46,.82);color:#fff;border-radius:999px;font-size:13px;font-weight:700}
 .cap{left:12px;bottom:12px;padding:4px 12px}
-.count{right:12px;top:12px;padding:3px 10px;font-variant-numeric:tabular-nums}
+.count{direction:ltr;right:12px;top:12px;padding:3px 10px;font-variant-numeric:tabular-nums}
 .back{left:12px;top:12px;padding:3px 12px;text-decoration:none}
 .dots{position:absolute;left:0;right:0;bottom:18px;display:flex;justify-content:center;gap:6px;pointer-events:none}
 .dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.65);transition:width .2s}
@@ -86,7 +86,7 @@ a{color:var(--sea)}
 .cols{display:grid;grid-template-columns:1fr 1fr;margin-top:10px}
 .cols.one{grid-template-columns:1fr}
 .col h4{margin:0 0 6px;font:700 13px/1.2 var(--f-body);color:var(--muted)}
-.col+.col{border-left:1px solid var(--line);padding-left:14px}
+.col+.col{border-inline-start:1px solid var(--line);padding-inline-start:14px}
 .near ul{margin-top:10px;flex-direction:row;flex-wrap:wrap;gap:6px 16px}
 .near{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .near h3{color:var(--sea)}
@@ -114,7 +114,7 @@ a{color:var(--sea)}
 .foot{margin-top:28px;color:var(--muted);font-size:13px;text-align:center}
 
 /* Admin view */
-.linkbtn{border:0;background:none;padding:4px;margin-left:6px;font:inherit;color:var(--muted);text-decoration:underline;cursor:pointer}
+.linkbtn{border:0;background:none;padding:4px;margin-inline-start:6px;font:inherit;color:var(--muted);text-decoration:underline;cursor:pointer}
 .adminbar{display:flex;align-items:end;gap:8px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 16px}
 .adminbar .f{flex:1 1 200px}
 .adminbar.on{align-items:center;border-color:var(--ink)}
@@ -127,7 +127,7 @@ a{color:var(--sea)}
 /* Edit or delete, at the bottom of a listing page */
 .owner{border-top:1px solid var(--line);padding-top:16px;text-align:center}
 .owner .linkbtn{margin:0;font-size:14px}
-.owner .keyform{text-align:left}
+.owner .keyform{text-align:start}
 .owner.demo p{margin:0 0 12px}
 /* Example listing on the home page */
 .demo#demo{max-width:420px;margin:0 0 20px}
@@ -168,10 +168,10 @@ form legend{font:700 17px/1 var(--f-display);padding:0 6px}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 .done{border:2px solid var(--wa);border-radius:14px;background:#fff;padding:16px;margin-top:16px}
 .done h2{font:700 20px/1.2 var(--f-display);margin:0 0 8px}
-.done ol{margin:0 0 12px;padding-left:20px}
+.done ol{margin:0 0 12px;padding-inline-start:20px}
 .done code{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:1px 5px;font-size:13px}
 .done pre{background:var(--ink);color:#e4f0f4;border-radius:10px;padding:12px;font-size:12px;max-height:260px;overflow:auto;margin:0}
-.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.hp{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0}
 .pubmsg{margin:0 0 12px;padding:12px 14px;border-radius:12px;background:#fbe8e4;color:var(--no);font-weight:700}
 .done .link{margin:0 0 14px;font-weight:700;word-break:break-all}
 .done .link a{color:var(--sea)}
@@ -226,3 +226,8 @@ form legend small{font:400 13px var(--f-body);color:var(--muted)}
 .more summary{padding:14px 16px;font-weight:700;cursor:pointer}
 .more summary small{font-weight:400;color:var(--muted)}
 .moreb{padding:0 16px 16px;display:flex;flex-direction:column;gap:12px}
+
+/* Language switch (English / עברית) */
+.langbtn{border:1px solid var(--line);background:#fff;color:var(--ink);font:700 14px var(--f-body);border-radius:999px;padding:7px 14px;cursor:pointer}
+.topright{display:flex;align-items:center;gap:8px}
+.owner .langbtn{margin-top:14px}

@@ -7,7 +7,7 @@
 <title>Sublet listing</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=DM+Sans:wght@400;500;700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -20,22 +20,25 @@
   const app = document.getElementById('app');
   const id = window.LISTING_ID || new URLSearchParams(location.search).get('id');
   const isAdmin = () => !!Sublet.auth(id).password;
+  const { t } = Sublet;
 
   // The example listing from the home page: made-up data, messaging turned off.
   if (id === 'demo') {
     const l = Sublet.DEMO;
-    document.title = `Example listing · ${l.title}`;
-    app.innerHTML = Sublet.render(l, { back: 'Home' });
+    document.title = `${t('Example listing', 'מודעה לדוגמה')} · ${l.title}`;
+    app.innerHTML = Sublet.render(l, { back: t('Home', 'דף הבית') });
     Sublet.activate(app, { preview: true });
     app.querySelector('.body').insertAdjacentHTML('beforeend', `
       <section class="owner demo">
-        <p><strong>This is an example listing.</strong> Yours will look just like it.</p>
-        <a class="btn dark" href="create.html">+ Create your listing</a>
+        <p>${t('<strong>This is an example listing.</strong> Yours will look just like it.', '<strong>זו מודעה לדוגמה.</strong> המודעה שלך תיראה בדיוק ככה.')}</p>
+        <a class="btn dark" href="create.html">${t('+ Create your listing', '+ פרסום המודעה שלך')}</a>
+        <div><button class="langbtn" type="button"></button></div>
       </section>`);
+    Sublet.translate();
     const toast = app.querySelector('.toast');
     app.querySelectorAll('.bar a').forEach(a => a.addEventListener('click', e => {
       e.preventDefault();
-      toast.textContent = "It's an example, so messaging is off";
+      toast.textContent = t("It's an example, so messaging is off", 'זו דוגמה, אז אי אפשר לשלוח הודעה');
       toast.classList.add('show');
       setTimeout(() => toast.classList.remove('show'), 2200);
     }));
@@ -44,31 +47,33 @@
   (window.LISTING ? Promise.resolve([window.LISTING]) : Sublet.loadListings()).then(listings => {
     const listing = listings.find(l => l.id === id);
     if (!listing) {
-      app.innerHTML = `<p class="msg">This listing doesn't exist (anymore).<br><a href="./">Home</a></p>`;
+      app.innerHTML = `<p class="msg">${t("This listing doesn't exist (anymore).", 'המודעה הזו לא קיימת (יותר).')}<br><a href="./">${t('Home', 'לדף הבית')}</a></p>`;
       return;
     }
-    document.title = `${listing.title} · ${Sublet.dates(listing)}`;
+    document.title = `${Sublet.tx(listing.title)} · ${Sublet.dates(listing)}`;
     // Only the admin can see all listings, so only the admin gets the "All listings" link.
     app.innerHTML = Sublet.render(listing, { back: isAdmin() });
     // Share the listing's own short link, the one with the WhatsApp preview.
     Sublet.activate(app, { shareUrl: new URL(encodeURIComponent(id) + '/', document.baseURI).href });
     app.querySelector('.body').insertAdjacentHTML('beforeend', OWNER);
     owner();
+    Sublet.translate();
   }).catch(() => Sublet.loadError(app));
 
   // ================= Edit or delete (the owner with the key, or the admin) =================
   const OWNER = `
     <section class="owner">
       <div class="tools" id="ownTools" hidden>
-        <a class="btn alt small" href="create.html?edit=${encodeURIComponent(id)}">✏️ Edit listing</a>
-        <button class="btn alt small del" type="button" id="ownDel">Delete listing</button>
+        <a class="btn alt small" href="create.html?edit=${encodeURIComponent(id)}">✏️ ${t('Edit listing', 'עריכת המודעה')}</a>
+        <button class="btn alt small del" type="button" id="ownDel">${t('Delete listing', 'מחיקת המודעה')}</button>
       </div>
-      <button class="linkbtn" type="button" id="ownAsk">Is this your listing? Edit or delete it</button>
+      <button class="linkbtn" type="button" id="ownAsk">${t('Is this your listing? Edit or delete it', 'המודעה שלך? לעריכה או מחיקה')}</button>
       <form class="keyform" id="ownForm" hidden>
-        <label class="f">Your listing key<input name="key" placeholder="e.g. K7MP-Q4XD" autocomplete="off" autocapitalize="characters" spellcheck="false" required></label>
-        <button class="btn dark small" type="submit">Continue</button>
+        <label class="f">${t('Your listing key', 'קוד המודעה שלך')}<input name="key" placeholder="${t('e.g. K7MP-Q4XD', 'למשל K7MP-Q4XD')}" autocomplete="off" autocapitalize="characters" spellcheck="false" required></label>
+        <button class="btn dark small" type="submit">${t('Continue', 'המשך')}</button>
         <p class="err" id="ownErr" role="alert" hidden></p>
       </form>
+      <div><button class="langbtn" type="button"></button></div>
     </section>`;
 
   function owner() {
@@ -87,11 +92,11 @@
       try {
         const key = form.key.value.trim().toUpperCase();
         const found = await Sublet.post({ action: 'find', key });
-        if (found.id !== id) throw new Error('That key is for a different listing.');
+        if (found.id !== id) throw new Error(t('That key is for a different listing.', 'הקוד הזה שייך למודעה אחרת.'));
         Sublet.saveKey(id, key);
         form.hidden = true;
         show();
-      } catch (x) { err.textContent = x.message || 'No connection, try again.'; err.hidden = false; }
+      } catch (x) { err.textContent = x.message || Sublet.noConnection(); err.hidden = false; }
       btn.disabled = false;
     });
 
@@ -99,18 +104,18 @@
     const del = $('ownDel');
     del.addEventListener('click', async () => {
       if (!del.dataset.sure) {
-        del.dataset.sure = '1'; del.textContent = 'Tap again to delete';
-        setTimeout(() => { if (!del.disabled) { delete del.dataset.sure; del.textContent = 'Delete listing'; } }, 3000);
+        del.dataset.sure = '1'; del.textContent = t('Tap again to delete', 'הקישו שוב למחיקה');
+        setTimeout(() => { if (!del.disabled) { delete del.dataset.sure; del.textContent = t('Delete listing', 'מחיקת המודעה'); } }, 3000);
         return;
       }
-      del.disabled = true; del.textContent = 'Deleting…';
+      del.disabled = true; del.textContent = t('Deleting…', 'מוחק…');
       try {
         await Sublet.post({ action: 'delete', id, ...Sublet.auth(id) });
         Sublet.saveKey(id, null);
-        app.innerHTML = `<p class="msg">🗑️ Your listing was deleted. It'll be gone from the site in about 2 minutes.<br><a href="./">Home</a></p>`;
+        app.innerHTML = `<p class="msg">🗑️ ${t("Your listing was deleted. It'll be gone from the site in about 2 minutes.", 'המודעה נמחקה. היא תיעלם מהאתר בעוד כ-2 דקות.')}<br><a href="./">${t('Home', 'לדף הבית')}</a></p>`;
       } catch (err) {
-        del.disabled = false; delete del.dataset.sure; del.textContent = 'Delete listing';
-        alert(`Couldn't delete: ${err.message || 'no connection'}`);
+        del.disabled = false; delete del.dataset.sure; del.textContent = t('Delete listing', 'מחיקת המודעה');
+        alert(`${t("Couldn't delete", 'המחיקה נכשלה')}: ${err.message || Sublet.noConnection()}`);
       }
     });
   }

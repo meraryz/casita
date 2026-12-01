@@ -1,21 +1,117 @@
-// Shared code for all pages: load the listings, draw one listing, small helpers.
+// Shared code for all pages: load the listings, draw one listing, small helpers, English / Hebrew.
 // Every page includes this file and uses it as `Sublet.something(...)`.
 const Sublet = (() => {
 
-  // The publishing server (server/publish.gs): new listings, and admin edits / deletes.
+  // ================= Language: English or Hebrew =================
+  // Picked with the language button on each page and remembered on this device.
+  // First visit: Hebrew if the phone / browser is in Hebrew.
+  const LANG_KEY = 'sublet-lang';
+  const lang = (() => {
+    try { const saved = localStorage.getItem(LANG_KEY); if (saved === 'en' || saved === 'he') return saved; } catch (e) {}
+    return /^(he|iw)/i.test(navigator.language || '') ? 'he' : 'en';
+  })();
+  const he = lang === 'he';
+  // t('Share', 'שיתוף'): the text in the current language. Used for text made in code.
+  const t = (en, heb) => he ? heb : en;
+  function setLang(l) {
+    try { localStorage.setItem(LANG_KEY, l); } catch (e) {}
+    location.reload();
+  }
+
+  // Text written in the HTML is translated with attributes next to it:
+  //   <label data-he="עיר">City<input data-he-ph="למשל תל אביב" placeholder="e.g. Tel Aviv"></label>
+  // data-he replaces the element's own text (not its children), data-he-ph the placeholder,
+  // data-he-label the aria-label. Any <button class="langbtn"> becomes the language switch.
+  function translatePage() {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = he ? 'rtl' : 'ltr';
+    for (const b of document.querySelectorAll('.langbtn:not([data-ready])')) {
+      b.dataset.ready = '1';
+      b.textContent = he ? 'English' : 'עברית';
+      b.lang = he ? 'en' : 'he';
+      b.addEventListener('click', () => setLang(he ? 'en' : 'he'));
+    }
+    if (!he) return;
+    for (const el of document.querySelectorAll('[data-he]')) {
+      const node = [...el.childNodes].find(n => n.nodeType === 3 && n.textContent.trim());
+      if (node) node.textContent = node.textContent.replace(node.textContent.trim(), el.dataset.he);
+      else el.textContent = el.dataset.he;
+    }
+    for (const el of document.querySelectorAll('[data-he-ph]')) el.placeholder = el.dataset.hePh;
+    for (const el of document.querySelectorAll('[data-he-label]')) el.setAttribute('aria-label', el.dataset.heLabel);
+  }
+
+  // ---- Translating listings ----
+  // Listings are always saved in English (the form writes the same English chips in both languages),
+  // and shown in Hebrew with this dictionary. Text people type (description, address...) stays as written.
+  const HE = {
+    'Shared apartment': 'דירת שותפים', 'Entire apartment': 'דירה שלמה', 'Studio': 'סטודיו',
+    // Who can rent it
+    '👤 Single': '👤 יחיד/ה', '👥 Couple': '👥 זוג', '🚺 Women only': '🚺 נשים בלבד', '🚹 Men only': '🚹 גברים בלבד',
+    '🎓 Students': '🎓 סטודנטים', '🚭 No smoking': '🚭 ללא עישון', '🐾 Pets welcome': '🐾 חיות מחמד', '🚫 No pets': '🚫 ללא חיות מחמד',
+    // What's included
+    '🛏️ Bedroom': '🛏️ חדר שינה', '🛏️ Bedrooms': '🛏️ חדרי שינה', '🛏️ Bed': '🛏️ מיטה', '🛏️ Double bed': '🛏️ מיטה זוגית',
+    '🍳 Kitchen': '🍳 מטבח', '🍳 Kitchenette': '🍳 מטבחון', '🚿 Bathroom': '🚿 חדר רחצה', '🚽 Separate toilet': '🚽 שירותים נפרדים',
+    '🛋️ Living room': '🛋️ סלון', '🛋️ Furnished': '🛋️ מרוהט', '❄️ AC': '❄️ מזגן', '📶 Wi-Fi': '📶 Wi-Fi',
+    '🧺 Washing machine': '🧺 מכונת כביסה', '🌿 Balcony': '🌿 מרפסת', '🛗 Elevator': '🛗 מעלית', '🗄️ Closet': '🗄️ ארון',
+    '🅿️ Private parking spot': '🅿️ חניה פרטית', '🛡️ Safe room (Mamad)': '🛡️ ממ״ד בדירה', '🛡️ Shelter in the building': '🛡️ מקלט בבניין',
+    // Nearby
+    '🅿️ Free street parking': '🅿️ חניה חינם ברחוב', '🅿️ Paid parking lot': '🅿️ חניון בתשלום', '🛡️ Public shelter': '🛡️ מקלט ציבורי',
+    '🌳 Rothschild Blvd': '🌳 שדרות רוטשילד', '🛒 Carmel Market': '🛒 שוק הכרמל', '🏖️ Beach, 15 min walk': '🏖️ הים, 15 דקות הליכה', '🚌 Bus stop': '🚌 תחנת אוטובוס',
+    // Messages from the server
+    'Please pick what you are renting out and the neighborhood.': 'צריך לבחור מה משכירים ואת השכונה.',
+    'Please check the dates.': 'כדאי לבדוק את התאריכים.',
+    'Please add the price.': 'צריך להוסיף מחיר.',
+    'Please add your name.': 'צריך להוסיף את השם שלך.',
+    'Please check the WhatsApp number.': 'כדאי לבדוק את מספר הוואטסאפ.',
+    'Please add a WhatsApp number or a Facebook username.': 'צריך להוסיף מספר וואטסאפ או שם משתמש בפייסבוק.',
+    'Lots of listings are being posted right now. Please try again in an hour.': 'הרבה מודעות מתפרסמות עכשיו. נסו שוב בעוד שעה.',
+    'Too many wrong passwords. Try again in an hour.': 'יותר מדי סיסמאות שגויות. נסו שוב בעוד שעה.',
+    'Wrong password.': 'סיסמה שגויה.',
+    "That key doesn't match any listing. Check it and try again.": 'הקוד לא מתאים לאף מודעה. בדקו אותו ונסו שוב.',
+    'Too many wrong keys. Try again in an hour.': 'יותר מדי קודים שגויים. נסו שוב בעוד שעה.',
+    'This listing no longer exists.': 'המודעה הזו כבר לא קיימת.',
+    'One of the photos is too big.': 'אחת התמונות גדולה מדי.',
+    'Photos must be JPEG.': 'התמונות צריכות להיות בפורמט JPEG.',
+  };
+  // " in Florentin" -> " בפלורנטין" (Hebrew name) or " ב-Florentin" (English name)
+  const inHe = place => !place ? '' : /^[֐-׿]/.test(place) ? ` ב${place}` : ` ב-${place}`;
+  const PATTERNS = [
+    [/^🛏️ 1 private bedroom(?:, ([\d.]+) m²)?$/, size => `🛏️ חדר שינה פרטי${size ? `, ${size} מ״ר` : ''}`],
+    [/^👥 (\d+) other residents?$/, n => n === '0' ? '👥 אין דיירים נוספים' : n === '1' ? '👥 דייר/ת נוסף/ת' : `👥 ${n} דיירים נוספים`],
+    [/^🚪 ([\d.]+) rooms in total$/, n => `🚪 ${n} חדרים בסך הכל`],
+    [/^🚪 ([\d.]+) rooms?$/, n => n === '1' ? '🚪 חדר אחד' : `🚪 ${n} חדרים`],
+    [/^🛏️ (\d+) bedrooms in total$/, n => `🛏️ ${n} חדרי שינה בסך הכל`],
+    [/^🚿 (\d+) bathrooms$/, n => `🚿 ${n} חדרי רחצה`],
+    [/^📐 ([\d.]+) m²$/, n => `📐 ${n} מ״ר`],
+    // Titles the form writes by itself
+    [/^Studio(?: in (.+))?$/, place => `סטודיו${inHe(place)}`],
+    [/^Entire ([\d.]+)-room apartment(?: in (.+))?$/, (n, place) => `דירת ${n} חדרים שלמה${inHe(place)}`],
+    [/^Private room in a shared apartment(?: in (.+))?$/, place => `חדר פרטי בדירת שותפים${inHe(place)}`],
+  ];
+  function tx(text) {
+    if (!he || !text) return text;
+    if (HE[text]) return HE[text];
+    for (const [re, make] of PATTERNS) { const m = String(text).match(re); if (m) return make(...m.slice(1)); }
+    return text;
+  }
+
+  // ================= The publishing server =================
+  // server/publish.gs: new listings, and edits / deletes.
   const PUBLISH_URL = 'https://script.google.com/macros/s/AKfycbyuyI9QACnovoRlmm1iOliIgiqKlm_RTUQBHvfSdH8WHLM7fY_v-adi4t1x-R-HEQlz1g/exec';
 
   // Sends data to the server. Plain text, so the browser sends it straight to Google (no extra permission check).
   async function post(data) {
     const res = await fetch(PUBLISH_URL, { method: 'POST', body: JSON.stringify(data) });
     const result = await res.json();
-    if (!result.ok) throw new Error(result.error);
+    if (!result.ok) throw new Error(tx(result.error));
     return result;
   }
+  const noConnection = () => t('No connection, try again.', 'אין חיבור, נסו שוב.');
 
   // ---- Listing keys, remembered on this device ----
   // Posting a listing gives a key (e.g. K7MP-Q4XD) to edit or delete it later. We keep it in this
-  // browser as { listingId: { key, at } }, so "Manage my listing" opens straight away next time.
+  // browser as { listingId: { key, at } }, so your listing opens for editing straight away next time.
   const KEYS = 'sublet-keys';
   function savedKeys() {
     try { return JSON.parse(localStorage.getItem(KEYS)) || {}; } catch (e) { return {}; }
@@ -48,16 +144,19 @@ const Sublet = (() => {
   // Made-up data and drawn photos, so new visitors see what a listing looks like. Messaging is turned off.
   const DEMO = {
     id: 'demo',
-    title: 'Bright room near Rothschild',
+    title: t('Bright room near Rothschild', 'חדר מואר ליד רוטשילד'),
     type: 'Shared apartment',
-    address: 'Lev HaIr, Tel Aviv',
-    neighborhood: 'Lev HaIr',
+    address: t('Lev HaIr, Tel Aviv', 'לב העיר, תל אביב'),
+    neighborhood: t('Lev HaIr', 'לב העיר'),
     from: '2027-01-15',
     to: '2027-03-15',
     price: { total: 9800, perMonth: 4900, billsIncluded: true },
-    lookingFor: ['👤 Single', '🚭 No smoking', '🐾 Pets OK'],
+    lookingFor: ['👤 Single', '🚭 No smoking', '🐾 Pets welcome'],
     place: ['🛏️ 1 private bedroom', '👥 1 other resident', '🚪 3 rooms in total', '📐 70 m²'],
-    description: [
+    description: he ? [
+      'אני טסה לחודשיים ומשכירה את החדר שלי בדירה שקטה ומוארת, 3 דקות משדרות רוטשילד.',
+      'השותפה שלי נועה עובדת מהבית, נחמדה ושומרת על הדירה מסודרת. בתי קפה, שוק הכרמל והים במרחק הליכה.',
+    ] : [
       "I'm traveling for two months and subletting my room in a quiet, sunny apartment, 3 minutes from Rothschild Boulevard.",
       'My flatmate Noa works from home, is friendly and keeps the place tidy. Cafés, Carmel Market and the beach are all walking distance.',
     ],
@@ -66,11 +165,11 @@ const Sublet = (() => {
       shared: ['🍳 Kitchen', '🚿 Bathroom', '🛋️ Living room', '📶 Wi-Fi', '🧺 Washing machine'],
     },
     nearby: ['🌳 Rothschild Blvd', '🛒 Carmel Market', '🏖️ Beach, 15 min walk', '🚌 Bus stop'],
-    contact: { name: 'Dana (example)', phone: '972500000000', messenger: 'example' },
+    contact: { name: t('Dana (example)', 'דנה (לדוגמה)'), phone: '972500000000', messenger: 'example' },
     photos: [
-      { src: 'photos/demo/1.svg', caption: 'Living room' },
-      { src: 'photos/demo/2.svg', caption: 'Your bedroom' },
-      { src: 'photos/demo/3.svg', caption: 'Kitchen' },
+      { src: 'photos/demo/1.svg', caption: t('Living room', 'סלון') },
+      { src: 'photos/demo/2.svg', caption: t('Your bedroom', 'החדר שלך') },
+      { src: 'photos/demo/3.svg', caption: t('Kitchen', 'מטבח') },
     ],
   };
 
@@ -86,7 +185,7 @@ const Sublet = (() => {
   // Shown when loading fails. The usual cause is opening the file directly
   // (file://) instead of through a local server.
   function loadError(el) {
-    el.innerHTML = `<p class="msg">Couldn't load the listings.<br>
+    el.innerHTML = `<p class="msg">${t("Couldn't load the listings.", 'לא הצלחנו לטעון את המודעות.')}<br>
       If you opened this file directly, run <code>python3 -m http.server</code>
       in the project folder and open <a href="http://localhost:8000">localhost:8000</a>.</p>`;
   }
@@ -99,16 +198,16 @@ const Sublet = (() => {
   const date = iso => iso ? iso.split('-').reverse().join('/') : '';   // 2027-03-01 -> 01/03/2027
   const dates = l => `${date(l.from)} – ${date(l.to)}`;
   const firstName = name => String(name || '').trim().split(' ')[0];
-  const chips = (items, cls = '') => (items || []).map(t => `<span class="chip ${cls}">${esc(t)}</span>`).join('');
-  const list = items => items.map(t => `<li>${esc(t)}</li>`).join('');
+  const chips = (items, cls = '') => (items || []).map(x => `<span class="chip ${cls}">${esc(tx(x))}</span>`).join('');
+  const list = items => items.map(x => `<li>${esc(tx(x))}</li>`).join('');
 
   // The message that's already typed when the renter opens the chat.
-  const hello = l => `Hi, I saw your listing in ${l.neighborhood} for ${dates(l)}`;
+  const hello = l => t(`Hi, I saw your listing in ${l.neighborhood} for ${dates(l)}`,
+                       `היי, ראיתי את המודעה שלך${inHe(l.neighborhood)} לתאריכים ${dates(l)}`);
 
   function whatsappLink(l) {
-    const text = hello(l);
     const phone = String(l.contact?.phone || '').replace(/\D/g, '');
-    return phone ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}` : '';
+    return phone ? `https://wa.me/${phone}?text=${encodeURIComponent(hello(l))}` : '';
   }
   function messengerLink(l) {
     const user = String(l.contact?.messenger || '').replace(/[^A-Za-z0-9.]/g, '');
@@ -118,9 +217,10 @@ const Sublet = (() => {
   // WhatsApp and/or Messenger buttons. With both, the labels get shorter so they fit side by side.
   function contactButtons(l) {
     const wa = whatsappLink(l), ms = messengerLink(l);
-    const who = esc(firstName(l.contact?.name)) || 'host';
-    const btn = (href, cls, app) => `<a class="btn ${cls}" href="${href}" target="_blank" rel="noopener">${wa && ms ? app : `Message ${who} on ${app}`}</a>`;
-    return (wa ? btn(wa, 'main', 'WhatsApp') : '') + (ms ? btn(ms, 'main ms', 'Messenger') : '');
+    const who = esc(firstName(l.contact?.name)) || t('host', 'המפרסם/ת');
+    const btn = (href, cls, app) => `<a class="btn ${cls}" href="${href}" target="_blank" rel="noopener">${
+      wa && ms ? app : t(`Message ${who} on ${app}`, `הודעה ל${who} ב${app}`)}</a>`;
+    return (wa ? btn(wa, 'main', t('WhatsApp', 'וואטסאפ')) : '') + (ms ? btn(ms, 'main ms', t('Messenger', 'מסנג׳ר')) : '');
   }
 
   // Check / cross icons used by the price card and the included sections.
@@ -131,71 +231,73 @@ const Sublet = (() => {
 
   // ---- Drawing one listing ----
   // Takes a listing object (one entry of listings.json) and returns the page HTML.
-  // options.back: show the "All listings" link. options.preview: used on the create page.
+  // options.back: show the back link (true: "All listings", or the link's text). options.preview: used on the create page.
   function render(l, options = {}) {
     const photos = l.photos?.length ? l.photos : [{ src: 'photos/building.svg', caption: '' }];
     const price = l.price || {};
     const bills = !!price.billsIncluded;
     const priv = l.included?.private || [];
     const shared = l.included?.shared || [];
-    const cols = [['Private', priv], ['Shared', shared]].filter(c => c[1].length);
+    const cols = [[t('Private', 'פרטי'), priv], [t('Shared', 'משותף'), shared]].filter(c => c[1].length);
     const nearby = l.nearby || [];
+    const back = options.back === true ? t('All listings', 'כל המודעות') : options.back;
 
     const slides = photos.map(p => `
-      <div class="slide"><img src="${esc(p.src)}" alt="${esc(p.caption || 'Photo')}">
-        ${p.caption ? `<span class="cap">${esc(p.caption)}</span>` : ''}</div>`).join('');
+      <div class="slide"><img src="${esc(p.src)}" alt="${esc(p.caption || t('Photo', 'תמונה'))}">
+        ${p.caption ? `<span class="cap" dir="auto">${esc(p.caption)}</span>` : ''}</div>`).join('');
 
     const rates = [
-      price.perMonth ? `${money(price.perMonth)} per month` : '',
-      price.perNight ? `${money(price.perNight)} per night` : '',
+      price.perMonth ? `${money(price.perMonth)} ${t('per month', 'לחודש')}` : '',
+      price.perNight ? `${money(price.perNight)} ${t('per night', 'ללילה')}` : '',
     ].filter(Boolean).map(r => `<span>${r}</span>`).join(' · ');
 
     return `${ICONS}
     <div class="wrap">
       <div class="hero">
-        <div class="gal" tabindex="0" aria-label="Photo gallery, swipe for more photos">${slides}</div>
-        ${options.back ? `<a class="back" href="./">← ${options.back === true ? 'All listings' : esc(options.back)}</a>` : ''}
+        <div class="gal" tabindex="0" aria-label="${t('Photo gallery, swipe for more photos', 'גלריית תמונות, החליקו לתמונות נוספות')}">${slides}</div>
+        ${back ? `<a class="back" href="./">${t('←', '→')} ${esc(back)}</a>` : ''}
         <span class="count"></span>
         <div class="dots" aria-hidden="true"></div>
       </div>
 
       <div class="body">
         <div class="head">
-          <h1>${esc(l.title) || 'Untitled listing'}</h1>
+          <h1 dir="auto">${esc(tx(l.title)) || t('Untitled listing', 'מודעה ללא כותרת')}</h1>
           <div class="info">
             <p class="meta">
               ${l.address ? `<span>📍 ${esc(l.address)}</span>` : ''}
               ${l.from || l.to ? `<strong>📅 ${dates(l)}</strong>` : ''}
             </p>
-            ${l.contact?.name ? `<p class="contact">👤 ${esc(l.contact.name)}<span class="sr"> (contact person)</span></p>` : ''}
+            ${l.contact?.name ? `<p class="contact">👤 ${esc(l.contact.name)}<span class="sr"> (${t('contact person', 'איש/אשת קשר')})</span></p>` : ''}
           </div>
           <div class="side">
             <div class="fact">
-              <span>Total price</span>
+              <span>${t('Total price', 'מחיר כולל')}</span>
               <strong>${price.total ? money(price.total) : '—'}</strong>
               ${rates ? `<small>${rates}</small>` : ''}
-              <small class="incl ${bills ? 'yes' : 'no'}"><svg aria-hidden="true"><use href="#${bills ? 'ok' : 'nope'}"/></svg>Bills ${bills ? 'included' : 'not included'}</small>
+              <small class="incl ${bills ? 'yes' : 'no'}"><svg aria-hidden="true"><use href="#${bills ? 'ok' : 'nope'}"/></svg>${
+                bills ? t('Bills included', 'כולל חשבונות') : t('Bills not included', 'לא כולל חשבונות')}</small>
             </div>
           </div>
           <div class="tags">
-            ${l.lookingFor?.length ? `<div><h3 class="gl">Looking for</h3><div class="cl">${chips(l.lookingFor)}</div></div>` : ''}
-            <div><h3 class="gl">The place</h3><div class="cl">${l.type ? chips([l.type], 'dark') : ''}${chips(l.place)}</div></div>
+            ${l.lookingFor?.length ? `<div><h3 class="gl">${t('Looking for', 'מחפשים')}</h3><div class="cl">${chips(l.lookingFor)}</div></div>` : ''}
+            <div><h3 class="gl">${t('The place', 'הדירה')}</h3><div class="cl">${l.type ? chips([l.type], 'dark') : ''}${chips(l.place)}</div></div>
           </div>
         </div>
 
-        ${l.description?.length ? `<div class="desc">${l.description.map(p => `<p>${esc(p)}</p>`).join('')}</div>` : ''}
+        ${l.description?.length ? `<div class="desc">${l.description.map(p => `<p dir="auto">${esc(p)}</p>`).join('')}</div>` : ''}
 
         <div class="zones">
           ${cols.length ? `
           <section class="inc">
-            <h3><svg aria-hidden="true"><use href="#ok"/></svg> Included</h3>
+            <h3><svg aria-hidden="true"><use href="#ok"/></svg> ${t('Included', 'מה כלול')}</h3>
             <div class="cols ${cols.length === 1 ? 'one' : ''}">
               ${cols.map(([name, items]) => `<div class="col"><h4>${name}</h4><ul>${list(items)}</ul></div>`).join('')}
             </div>
           </section>` : ''}
           ${nearby.length ? `
           <section class="near">
-            <h3><i aria-hidden="true">📍</i> Nearby</h3>
+            <h3><i aria-hidden="true">📍</i> ${t('Nearby', 'בסביבה')}</h3>
             <ul>${list(nearby)}</ul>
           </section>` : ''}
         </div>
@@ -204,7 +306,7 @@ const Sublet = (() => {
       <div class="bar">
         <div>
           ${contactButtons(l)}
-          <button class="btn alt share" type="button">Share</button>
+          <button class="btn alt share" type="button">${t('Share', 'שיתוף')}</button>
         </div>
       </div>
     </div>
@@ -221,17 +323,18 @@ const Sublet = (() => {
     };
 
     root.querySelector('.share').addEventListener('click', async () => {
-      if (options.preview) return say('Sharing works on the real listing page');
+      if (options.preview) return say(t('Sharing works on the real listing page', 'השיתוף עובד בעמוד המודעה עצמה'));
       const url = options.shareUrl || location.href;
       try {
         if (navigator.share) return await navigator.share({ title: document.title, url });  // phone share sheet
         await navigator.clipboard.writeText(url);
-        say('Link copied');
+        say(t('Link copied', 'הקישור הועתק'));
       } catch (e) {
-        if (e.name !== 'AbortError') say('Copy the link from the address bar');
+        if (e.name !== 'AbortError') say(t('Copy the link from the address bar', 'העתיקו את הקישור משורת הכתובת'));
       }
     });
 
+    // The gallery always scrolls left to right (also in Hebrew), see .gal in style.css.
     const gal = root.querySelector('.gal');
     const dots = root.querySelector('.dots');
     const count = root.querySelector('.count');
@@ -250,5 +353,8 @@ const Sublet = (() => {
     sync();
   }
 
-  return { PUBLISH_URL, DEMO, post, myKeys, saveKey, forgetGone, auth, loadListings, loadError, render, activate, esc, money, dates };
+  translatePage();   // every page loads this file at the end of <body>, so the page is already there
+
+  // translate(): run again after adding HTML with data-he / a language button to the page.
+  return { PUBLISH_URL, DEMO, lang, t, tx, translate: translatePage, noConnection, post, myKeys, saveKey, forgetGone, auth, loadListings, loadError, render, activate, esc, money, dates };
 })();

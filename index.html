@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sublet · Short-term rentals in Tel Aviv</title>
+<title data-he="Sublet · סאבלטים בתל אביב">Sublet · Short-term rentals in Tel Aviv</title>
 <meta name="description" content="Sublets and short-term rooms in Tel Aviv.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Sublet · Short-term rentals in Tel Aviv">
@@ -17,22 +17,25 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=DM+Sans:wght@400;500;700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="site">
   <header class="top">
     <div>
-      <h1 class="brand">Post your apartment in under 2 minutes.</h1>
-      <p class="lead">No account needed. Share instantly to WhatsApp &amp; social media.</p>
+      <h1 class="brand" data-he="פרסמו את הדירה שלכם בפחות מ-2 דקות.">Post your apartment in under 2 minutes.</h1>
+      <p class="lead" data-he="אין צורך בהרשמה. שיתוף מיידי לוואטסאפ ולרשתות החברתיות.">No account needed. Share instantly to WhatsApp &amp; social media.</p>
     </div>
-    <a class="btn dark small" href="create.html">+ Create a listing</a>
+    <div class="topright">
+      <button class="langbtn" type="button"></button>
+      <a class="btn dark small" href="create.html" data-he="+ פרסום מודעה">+ Create a listing</a>
+    </div>
   </header>
 
   <!-- Everyone but the admin: an example listing (made-up, see Sublet.DEMO in listing.js) -->
   <section class="demo" id="demo" hidden>
-    <h2 class="gl">See an example listing</h2>
+    <h2 class="gl" data-he="ככה נראית מודעה">See an example listing</h2>
     <div id="demoCard"></div>
   </section>
 
@@ -40,28 +43,28 @@
   <section class="adminbar manage" id="manage" hidden>
     <ul class="mine" id="mine" hidden></ul>
     <form class="keyform" id="keyForm">
-      <label class="f">Already posted? Enter your listing key<input name="key" placeholder="e.g. K7MP-Q4XD" autocomplete="off" autocapitalize="characters" spellcheck="false" required></label>
-      <button class="btn dark small" type="submit">Open my listing</button>
+      <label class="f" data-he="כבר פרסמת? הקלידו את קוד המודעה">Already posted? Enter your listing key<input name="key" placeholder="e.g. K7MP-Q4XD" data-he-ph="למשל K7MP-Q4XD" autocomplete="off" autocapitalize="characters" spellcheck="false" required></label>
+      <button class="btn dark small" type="submit" data-he="פתיחת המודעה שלי">Open my listing</button>
       <p class="err" id="keyErr" role="alert" hidden></p>
     </form>
   </section>
 
   <!-- Admin view: sign in with the ADMIN_PASSWORD (server/publish.gs) to see all listings. -->
   <form class="adminbar" id="login" hidden>
-    <label class="f">Admin password<input name="password" type="password" autocomplete="current-password" required></label>
-    <button class="btn dark small" type="submit">Sign in</button>
-    <button class="btn alt small" type="button" id="loginCancel">Cancel</button>
+    <label class="f" data-he="סיסמת מנהל">Admin password<input name="password" type="password" autocomplete="current-password" required></label>
+    <button class="btn dark small" type="submit" data-he="כניסה">Sign in</button>
+    <button class="btn alt small" type="button" id="loginCancel" data-he="ביטול">Cancel</button>
     <p class="err" id="loginErr" role="alert" hidden></p>
   </form>
   <div class="adminbar on" id="adminOn" hidden>
-    <strong>Admin view</strong>
-    <span>Open a listing to edit or delete it.</span>
-    <button class="btn alt small" type="button" id="logout">Exit admin</button>
+    <strong data-he="תצוגת מנהל">Admin view</strong>
+    <span data-he="פתחו מודעה כדי לערוך או למחוק אותה.">Open a listing to edit or delete it.</span>
+    <button class="btn alt small" type="button" id="logout" data-he="יציאה">Exit admin</button>
   </div>
 
   <div class="grid" id="grid"></div>
 
-  <p class="foot"><button class="linkbtn" type="button" id="adminBtn">Admin</button></p>
+  <p class="foot"><button class="linkbtn" type="button" id="adminBtn" data-he="מנהל">Admin</button></p>
 </div>
 
 <script src="listing.js"></script>
@@ -81,8 +84,8 @@
     return `<a class="card" href="${href}">
       <img src="${esc(photo)}" alt="" loading="lazy">
       <div class="cb">
-        <div class="cl"><span class="chip dark">${esc(l.type)}</span>${badge}</div>
-        <h2>${esc(l.title)}</h2>
+        <div class="cl"><span class="chip dark">${esc(Sublet.tx(l.type))}</span>${badge}</div>
+        <h2 dir="auto">${esc(Sublet.tx(l.title))}</h2>
         <span class="where">📍 ${esc(l.neighborhood)}</span>
         <div class="row">
           <span class="when">📅 ${dates(l)}</span>
@@ -94,9 +97,9 @@
 
   function draw() {
     listings.sort((a, b) => a.from.localeCompare(b.from));
-    grid.innerHTML = password ? listings.map(l => card(l)).join('') || '<p class="msg">No listings yet.</p>' : '';
+    grid.innerHTML = password ? listings.map(l => card(l)).join('') || `<p class="msg">${Sublet.t('No listings yet.', 'אין עדיין מודעות.')}</p>` : '';
     $('demo').hidden = !!password;
-    $('demoCard').innerHTML = card(Sublet.DEMO, 'listing.html?id=demo', '<span class="chip">Example</span>');
+    $('demoCard').innerHTML = card(Sublet.DEMO, 'listing.html?id=demo', `<span class="chip">${Sublet.t('Example', 'דוגמה')}</span>`);
     $('adminOn').hidden = !password;
     $('adminBtn').hidden = !!password;
     $('manage').hidden = !!password;
@@ -111,9 +114,9 @@
     mine.hidden = !ids.length;
     mine.innerHTML = ids.map(id => {
       const l = listings.find(x => x.id === id);
-      return `<li><strong>${l ? esc(l.title) : 'Your new listing'}</strong>${l ?
-        `<a class="btn alt small" href="${listingUrl(id)}">Open</a>` :
-        `<span>It shows up here a few minutes after posting.</span>`}</li>`;
+      return `<li><strong>${l ? esc(Sublet.tx(l.title)) : Sublet.t('Your new listing', 'המודעה החדשה שלך')}</strong>${l ?
+        `<a class="btn alt small" href="${listingUrl(id)}">${Sublet.t('Open', 'פתיחה')}</a>` :
+        `<span>${Sublet.t('It shows up here a few minutes after posting.', 'היא תופיע כאן כמה דקות אחרי הפרסום.')}</span>`}</li>`;
     }).join('');
   }
   $('keyForm').addEventListener('submit', async e => {
@@ -125,7 +128,7 @@
       const found = await Sublet.post({ action: 'find', key });
       Sublet.saveKey(found.id, key);
       location.href = listingUrl(found.id);
-    } catch (x) { err.textContent = x.message || 'No connection, try again.'; err.hidden = false; }
+    } catch (x) { err.textContent = x.message || Sublet.noConnection(); err.hidden = false; }
     btn.disabled = false;
   });
 
@@ -147,7 +150,7 @@
       remember(form.password.value);
       form.reset(); form.hidden = true;
       draw();
-    } catch (err) { $('loginErr').textContent = err.message || 'No connection, try again.'; $('loginErr').hidden = false; }
+    } catch (err) { $('loginErr').textContent = err.message || Sublet.noConnection(); $('loginErr').hidden = false; }
     btn.disabled = false;
   });
   $('logout').addEventListener('click', () => { remember(''); draw(); });
