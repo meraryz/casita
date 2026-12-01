@@ -228,5 +228,116 @@
       "title": "",
       "description": ""
     }
+  },
+  {
+    "id": "2026-12-09",
+    "title": "Private room in a shared apartment in פלורנטין",
+    "type": "Shared apartment",
+    "address": "בן יהודה, פלורנטין, תל אביב",
+    "neighborhood": "פלורנטין",
+    "from": "2026-12-09",
+    "to": "2026-12-31",
+    "price": {
+      "total": 4000,
+      "billsIncluded": true
+    },
+    "lookingFor": [
+      "👤 Single",
+      "👥 Couple",
+      "🎓 Students",
+      "🚭 No smoking",
+      "🐾 Pets welcome"
+    ],
+    "place": [
+      "🛏️ 1 private bedroom",
+      "👥 2 other residents",
+      "🚪 3 rooms in total",
+      "📐 60 m²"
+    ],
+    "description": [],
+    "included": {
+      "private": [
+        "🛏️ Bedroom",
+        "🌿 Balcony"
+      ],
+      "shared": [
+        "🍳 Kitchen",
+        "🚿 Bathroom",
+        "🛋️ Living room",
+        "🛋️ Furnished",
+        "❄️ AC",
+        "📶 Wi-Fi",
+        "🧺 Washing machine"
+      ]
+    },
+    "notIncluded": [],
+    "nearby": [
+      "🛡️ Public shelter"
+    ],
+    "contact": {
+      "name": "אביעד",
+      "phone": "972549202054",
+      "messenger": "aviad.merary"
+    },
+    "photos": [
+      {
+        "src": "photos/2026-12-09/1.jpg",
+        "caption": "סלון"
+      },
+      {
+        "src": "photos/2026-12-09/2.jpg",
+        "caption": "מטבח"
+      }
+    ],
+    "form": {
+      "type": [
+        "Shared apartment"
+      ],
+      "city": "תל אביב",
+      "hood": "פלורנטין",
+      "street": "בן יהודה",
+      "size": "60",
+      "rooms": "3",
+      "others": "2",
+      "roomSize": "",
+      "from": "2026-12-09",
+      "to": "2026-12-31",
+      "price": "4000",
+      "unit": [
+        "total"
+      ],
+      "bills": [
+        "yes"
+      ],
+      "bath": [
+        "shared"
+      ],
+      "amen": [
+        "🛋️ Furnished",
+        "❄️ AC",
+        "📶 Wi-Fi",
+        "🧺 Washing machine",
+        "🌿 Balcony"
+      ],
+      "mine": [
+        "🌿 Balcony"
+      ],
+      "shelter": [
+        "nearby"
+      ],
+      "who": [
+        "👤 Single",
+        "👥 Couple",
+        "🎓 Students",
+        "🚭 No smoking",
+        "🐾 Pets welcome"
+      ],
+      "name": "אביעד",
+      "phone": "0549202054",
+      "messenger": "aviad.merary",
+      "title": "",
+      "description": ""
+    },
+    "keyHash": "a5335f8c16852bf350336ce650b28e6ffcb7dc7f4f66fa252d42d9261caf0479"
   }
 ]
