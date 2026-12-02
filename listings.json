@@ -634,5 +634,90 @@
     },
     "lang": "he",
     "keyHash": "8c1f29bb7e14293f9db43605acadda812ca4e6731aafbbf5a231879c2f168889"
+  },
+  {
+    "id": "jv8a6u4",
+    "title": "Entire 3-room apartment in עיר תחתית",
+    "type": "Entire apartment",
+    "address": "בן יהודה, עיר תחתית, חיפה",
+    "neighborhood": "עיר תחתית",
+    "from": "2027-01-06",
+    "to": "2027-03-30",
+    "price": {
+      "total": 5200,
+      "billsIncluded": false
+    },
+    "lookingFor": [
+      "👤 Single",
+      "👥 Couple"
+    ],
+    "place": [
+      "🚪 3 rooms",
+      "📐 60 m²"
+    ],
+    "description": [],
+    "included": {
+      "private": [
+        "🛏️ Bedrooms",
+        "🍳 Kitchen",
+        "🚿 Bathroom",
+        "🛋️ Living room",
+        "🛋️ Furnished",
+        "❄️ AC",
+        "📶 Wi-Fi",
+        "🧺 Washing machine",
+        "🅿️ Private parking spot"
+      ],
+      "shared": []
+    },
+    "notIncluded": [],
+    "nearby": [],
+    "contact": {
+      "name": "אביעד",
+      "phone": "972500000000",
+      "messenger": ""
+    },
+    "photos": [],
+    "form": {
+      "type": [
+        "Entire apartment"
+      ],
+      "city": "חיפה",
+      "hood": "עיר תחתית",
+      "street": "בן יהודה",
+      "size": "60",
+      "rooms": "3",
+      "others": "1",
+      "roomSize": "",
+      "from": "2027-01-06",
+      "to": "2027-03-30",
+      "price": "5200",
+      "unit": [
+        "total"
+      ],
+      "bath": [
+        "shared"
+      ],
+      "amen": [
+        "🛋️ Furnished",
+        "❄️ AC",
+        "📶 Wi-Fi",
+        "🧺 Washing machine"
+      ],
+      "parking": [
+        "private"
+      ],
+      "who": [
+        "👤 Single",
+        "👥 Couple"
+      ],
+      "name": "אביעד",
+      "phone": "0500000000",
+      "messenger": "",
+      "title": "",
+      "description": ""
+    },
+    "lang": "he",
+    "keyHash": "5e56a359b7e526200f3b3d1651bb95f4d4285580921b31d2c327b4dbe9b200a4"
   }
 ]
