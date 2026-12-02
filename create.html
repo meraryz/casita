@@ -18,7 +18,7 @@
 
   <div>
     <div class="ctop">
-      <h1 class="ctitle" data-he="פרסום סאבלט">Post your sublet</h1>
+      <h1 class="ctitle" data-he="פרסום דירה">Post your apartment</h1>
       <button class="btn alt small" type="button" id="clear" data-he="ניקוי הטופס">Clear form</button>
     </div>
 
@@ -116,7 +116,7 @@
       <div class="keybox" id="keyBox" hidden>
         <span class="gl" data-he="קוד המודעה שלך">Your listing key</span>
         <strong class="key" id="keyText"></strong>
-        <p data-he='שמרו אותו. צריך אותו כדי לערוך או למחוק את המודעה (פותחים אותה ← "המודעה שלך?"). הוא גם נשמר במכשיר הזה.'>Save it. You'll need it to edit or delete your listing (open it → "Is this your listing?"). It's also remembered on this device.</p>
+        <p data-he='שמרו את הקוד. איתו תוכלו לערוך או למחוק את המודעה בהמשך: פותחים את המודעה, גוללים למטה ולוחצים על "המודעה שלך?".'>Keep this code. You'll need it to edit or delete your listing later: open the listing, scroll to the bottom and tap "Is this your listing?".</p>
         <div class="actions">
           <a class="btn main small" id="keyWa" target="_blank" rel="noopener" hidden data-he="שליחה לעצמי בוואטסאפ">Send it to myself on WhatsApp</a>
           <button class="btn alt small" type="button" id="keyCopy" data-he="העתקת הקוד">Copy key</button>
@@ -351,6 +351,7 @@
       nearby,
       contact: { name: f.name.value.trim(), phone: phoneDigits(f.phone.value), messenger: fbUsername(f.messenger.value) },
       photos: photos.map(p => ({ src: `photos/${id}/${p.file.name}`, caption: p.caption })),
+      lang: Sublet.lang,     // the language it was written in; the WhatsApp preview uses it
       form: formAnswers(),   // the answers themselves, so the admin can reopen this form to edit the listing
     };
   }

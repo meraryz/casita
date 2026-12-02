@@ -112,6 +112,7 @@ function clean(l) {
     },
     photos: [],
     form: answers(l.form),
+    lang: l.lang === 'he' ? 'he' : 'en',
   };
   if (!out.title || !out.neighborhood) throw userError('Please pick what you are renting out and the neighborhood.');
   if (!out.from || !out.to || out.to <= out.from) throw userError('Please check the dates.');
@@ -280,13 +281,15 @@ function commit(change) {
   }
 }
 
-const slug = text => String(text).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-
+// A short random id like "k7mp4qx", used in the listing's link. No look-alike letters (0/o, 1/l/i).
 function uniqueId(listing, listings) {
-  const base = slug(`${listing.neighborhood} ${listing.from}`) || 'listing';
+  const ABC = 'abcdefghjkmnpqrstuvwxyz23456789';
   const taken = new Set(listings.map(l => l.id));
-  let id = base;
-  for (let n = 2; taken.has(id); n++) id = `${base}-${n}`;
+  let id;
+  do {
+    const bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.getUuid());
+    id = bytes.slice(0, 7).map(b => ABC[(b + 256) % ABC.length]).join('');
+  } while (taken.has(id));
   return id;
 }
 

@@ -7,6 +7,8 @@ const Sublet = (() => {
   // First visit: Hebrew if the phone / browser is in Hebrew.
   const LANG_KEY = 'sublet-lang';
   const lang = (() => {
+    const asked = new URLSearchParams(location.search).get('lang');   // card.html?id=…&lang=he (preview images)
+    if (asked === 'en' || asked === 'he') return asked;
     try { const saved = localStorage.getItem(LANG_KEY); if (saved === 'en' || saved === 'he') return saved; } catch (e) {}
     return /^(he|iw)/i.test(navigator.language || '') ? 'he' : 'en';
   })();

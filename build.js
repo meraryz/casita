@@ -57,16 +57,33 @@ function serve(port) {
   });
 }
 
+// The preview is in the language the listing was written in (l.lang; older listings: Hebrew if the title is).
+const langOf = l => l.lang || (/[\u0590-\u05FF]/.test(`${l.title} ${l.neighborhood}`) ? 'he' : 'en');
+
+// listing.js's translations (Sublet.tx), loaded once per language with a pretend browser around it.
+const translators = {};
+function translator(lang) {
+  if (!translators[lang]) {
+    const vm = require('vm');
+    const ctx = { URLSearchParams, location: { search: `?lang=${lang}` }, navigator: {}, localStorage: { getItem: () => null },
+      document: { documentElement: {}, querySelectorAll: () => [] } };
+    vm.createContext(ctx);
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'listing.js'), 'utf8') + ';this.Sublet = Sublet;', ctx);
+    translators[lang] = ctx.Sublet;
+  }
+  return translators[lang];
+}
+
 // The text WhatsApp shows under the image.
 function description(l) {
-  const p = l.price;
-  const rate = p.perNight ? ` (${money(p.perNight)}/night)` : p.perMonth ? ` (${money(p.perMonth)}/month)` : '';
+  const p = l.price, { t, tx } = translator(langOf(l));
+  const rate = p.perNight ? ` (${money(p.perNight)}${t('/night', ' ללילה')})` : p.perMonth ? ` (${money(p.perMonth)}${t('/month', ' לחודש')})` : '';
   return [
     `${date(l.from)} – ${date(l.to)}`,
-    `${money(p.total)} total${rate}`,
-    l.type,
+    `${money(p.total)} ${t('total', 'סה״כ')}${rate}`,
+    tx(l.type),
     l.neighborhood,
-    p.billsIncluded ? 'Bills included' : null,
+    p.billsIncluded ? t('Bills included', 'כולל חשבונות') : null,
   ].filter(Boolean).join(' · ');
 }
 
@@ -123,15 +140,16 @@ async function build() {
     ids.add(l.id);
     valid.push(l);
 
-    const image = `og/${l.id}-${hash([card, l, fileBytes(l.photos?.[0]?.src || '')])}.jpg`;
-    shots.push({ page: `card.html?id=${l.id}`, file: image });
+    const image = `og/${l.id}-${hash([card, langOf(l), l, fileBytes(l.photos?.[0]?.src || '')])}.jpg`;
+    shots.push({ page: `card.html?id=${l.id}&lang=${langOf(l)}`, file: image });
+    const title = translator(langOf(l)).tx(l.title);
 
     const head = `<base href="../">\n` + previewTags({
-      title: l.title,
+      title,
       desc: description(l),
       url: `${SITE_URL}${l.id}/`,
       image: SITE_URL + image,
-      alt: `${l.title}, ${l.neighborhood}`,
+      alt: `${title}, ${l.neighborhood}`,
     }) + `\n<script>window.LISTING_ID = ${JSON.stringify(l.id)};\n` +
       // The listing's data goes inside its own page, so a new page works the moment it's published
       // (listings.json can be served from GitHub's cache for up to 10 minutes).
@@ -139,7 +157,7 @@ async function build() {
 
     const html = template
       .replace(/<!-- BUILD:HEAD[^>]*-->/, head)
-      .replace(/<title>.*?<\/title>/, `<title>${esc(l.title)} · ${date(l.from)}–${date(l.to)}</title>`);
+      .replace(/<title>.*?<\/title>/, `<title>${esc(title)} · ${date(l.from)}–${date(l.to)}</title>`);
     fs.mkdirSync(path.join(OUT, l.id), { recursive: true });
     fs.writeFileSync(path.join(OUT, l.id, 'index.html'), html);
   }
