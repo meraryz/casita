@@ -74,16 +74,13 @@ function translator(lang) {
   return translators[lang];
 }
 
-// The text WhatsApp shows under the image.
+// The text WhatsApp shows under the image: dates, address, total price.
 function description(l) {
-  const p = l.price, { t, tx } = translator(langOf(l));
-  const rate = p.perNight ? ` (${money(p.perNight)}${t('/night', ' ללילה')})` : p.perMonth ? ` (${money(p.perMonth)}${t('/month', ' לחודש')})` : '';
+  const { t } = translator(langOf(l));
   return [
     `${date(l.from)} – ${date(l.to)}`,
-    `${money(p.total)} ${t('total', 'סה״כ')}${rate}`,
-    tx(l.type),
-    l.neighborhood,
-    p.billsIncluded ? t('Bills included', 'כולל חשבונות') : null,
+    l.address || l.neighborhood,
+    `${money(l.price.total)} ${t('total', 'סה״כ')}`,
   ].filter(Boolean).join(' · ');
 }
 
