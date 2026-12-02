@@ -535,5 +535,104 @@
       "description": ""
     },
     "keyHash": "28c193f9b6d86bfadc5e0f62f267af2140bb0b0530a38fc7a915ca3f18c1da0d"
+  },
+  {
+    "id": "ejs6g9s",
+    "title": "Private room in a shared apartment in בבלי",
+    "type": "Shared apartment",
+    "address": "בן יהודה, בבלי, תל אביב",
+    "neighborhood": "בבלי",
+    "from": "2027-01-07",
+    "to": "2027-01-31",
+    "price": {
+      "total": 3500,
+      "perMonth": 4200,
+      "billsIncluded": true
+    },
+    "lookingFor": [
+      "👤 Single",
+      "👥 Couple"
+    ],
+    "place": [
+      "🛏️ 1 private bedroom",
+      "👥 1 other resident",
+      "🚪 3 rooms in total",
+      "📐 50 m²"
+    ],
+    "description": [
+      "החדר הפרטי שלי."
+    ],
+    "included": {
+      "private": [
+        "🛏️ Bedroom"
+      ],
+      "shared": [
+        "🍳 Kitchen",
+        "🚿 Bathroom",
+        "🛋️ Living room",
+        "🛋️ Furnished",
+        "❄️ AC",
+        "📶 Wi-Fi",
+        "🧺 Washing machine",
+        "🛡️ Shelter in the building"
+      ]
+    },
+    "notIncluded": [],
+    "nearby": [
+      "🅿️ Free street parking"
+    ],
+    "contact": {
+      "name": "מיכל",
+      "phone": "972500000000",
+      "messenger": ""
+    },
+    "photos": [],
+    "form": {
+      "type": [
+        "Shared apartment"
+      ],
+      "city": "תל אביב",
+      "hood": "בבלי",
+      "street": "בן יהודה",
+      "size": "50",
+      "rooms": "3",
+      "others": "1",
+      "roomSize": "",
+      "from": "2027-01-07",
+      "to": "2027-01-31",
+      "price": "4200",
+      "unit": [
+        "month"
+      ],
+      "bills": [
+        "yes"
+      ],
+      "bath": [
+        "shared"
+      ],
+      "amen": [
+        "🛋️ Furnished",
+        "❄️ AC",
+        "📶 Wi-Fi",
+        "🧺 Washing machine"
+      ],
+      "parking": [
+        "street"
+      ],
+      "shelter": [
+        "building"
+      ],
+      "who": [
+        "👤 Single",
+        "👥 Couple"
+      ],
+      "name": "מיכל",
+      "phone": "0500000000",
+      "messenger": "",
+      "title": "",
+      "description": "החדר הפרטי שלי."
+    },
+    "lang": "he",
+    "keyHash": "8c1f29bb7e14293f9db43605acadda812ca4e6731aafbbf5a231879c2f168889"
   }
 ]
