@@ -63,6 +63,6 @@ The URL stays the same.
   (or enters it on the home page), no account needed. `listings.json` only stores a fingerprint of each key (`keyHash`), made with
   `KEY_SECRET`: the script creates that property by itself the first time. Don't change or delete it,
   or every existing key stops working. Lost keys: the admin can still edit or delete any listing.
-- Limits: 10 photos per listing (shrunk to ~300 KB each in the browser), 30 listings per hour in total.
+- Limits: 10 photos per listing (shrunk to ~150 KB each in the browser, as soon as they are picked), 30 listings per hour in total.
 - A hidden "trap" field catches simple spam bots: their posts are silently ignored.
 - Testing `create.html` on your computer with `PUBLISH_URL` set publishes **for real**.

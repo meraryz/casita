@@ -13,7 +13,7 @@
 const REPO = 'meraryz/sublet';
 const BRANCH = 'main';
 const MAX_PHOTOS = 10;
-const MAX_PHOTO_BYTES = 2 * 1024 * 1024;   // photos are shrunk in the browser first, so ~300 KB each
+const MAX_PHOTO_BYTES = 2 * 1024 * 1024;   // photos are shrunk in the browser first, so ~150 KB each
 const MAX_POSTS_PER_HOUR = 30;             // simple protection against floods
 
 // ---------- Entry points ----------
@@ -28,13 +28,15 @@ function doPost(e) {
     const listing = clean(body.listing);
     const photos = (Array.isArray(body.photos) ? body.photos : []).slice(0, MAX_PHOTOS);
     rateLimit();
+    // Photos are uploaded to GitHub first, all at once (they don't depend on anything else).
+    const saved = savePhotos(photos);
 
     // One listing at a time, so two people posting together don't overwrite each other.
     const lock = LockService.getScriptLock();
     lock.waitLock(30000);
     try {
       const key = newKey();
-      return reply({ ok: true, id: publish(listing, photos, keyHash(key)), key });
+      return reply({ ok: true, id: publish(listing, saved, keyHash(key)), key });
     } finally {
       lock.releaseLock();
     }
@@ -209,8 +211,7 @@ function manage(body) {
     if (body.action === 'update') {
       const changes = clean(body.listing);
       let saved;
-      commit(head => {
-        const listings = readListings(head);
+      commit(listings => {
         const i = listings.findIndex(l => l.id === id);
         if (i < 0) throw userError('This listing no longer exists.');
         allowed(body, listings[i]);
@@ -223,8 +224,7 @@ function manage(body) {
       return { ok: true };
     }
     if (body.action === 'delete') {
-      commit(head => {
-        const listings = readListings(head);
+      commit((listings, head) => {
         const entry = listings.find(l => l.id === id);
         if (!entry) throw userError('This listing no longer exists.');
         allowed(body, entry);
@@ -251,22 +251,23 @@ function photoFiles(id, head) {
 
 // ---------- Saving to GitHub ----------
 
-function readListings(head) {
-  const file = gh('GET', `/contents/listings.json?ref=${head}`);
-  return JSON.parse(Utilities.newBlob(Utilities.base64Decode(file.content.replace(/\s/g, ''))).getDataAsString('UTF-8'));
-}
+const listingsFile = head => ['GET', `/contents/listings.json?ref=${head}`];
+const parseListings = file => JSON.parse(Utilities.newBlob(Utilities.base64Decode(file.content.replace(/\s/g, ''))).getDataAsString('UTF-8'));
+const readListings = head => parseListings(gh(...listingsFile(head)));
 
+// The new listings.json, written straight into the commit (no separate upload needed for text).
 function listingsBlob(listings) {
-  const json = JSON.stringify(listings, null, 2) + '\n';
-  return { path: 'listings.json', mode: '100644', type: 'blob', sha: blob(Utilities.base64Encode(json, Utilities.Charset.UTF_8)) };
+  return { path: 'listings.json', mode: '100644', type: 'blob', content: JSON.stringify(listings, null, 2) + '\n' };
 }
 
-// Makes one commit. change(head) returns { message, tree }. Retries if someone else committed meanwhile.
+// Makes one commit. change(listings, head) gets the current listings and returns { message, tree }.
+// Retries if someone else committed meanwhile.
 function commit(change) {
   for (let attempt = 1; ; attempt++) {
     const head = gh('GET', `/git/ref/heads/${BRANCH}`).object.sha;
-    const baseTree = gh('GET', `/git/commits/${head}`).tree.sha;
-    const { message, tree } = change(head);
+    const [base, file] = ghAll([['GET', `/git/commits/${head}`], listingsFile(head)]);   // both at once
+    const baseTree = base.tree.sha;
+    const { message, tree } = change(parseListings(file), head);
     const newTree = gh('POST', '/git/trees', { base_tree: baseTree, tree }).sha;
     const sha = gh('POST', '/git/commits', { message, tree: newTree, parents: [head] }).sha;
     try {
@@ -289,24 +290,29 @@ function uniqueId(listing, listings) {
   return id;
 }
 
-// Adds the listing and its photos in a single commit.
+// Checks the photos and uploads them to GitHub, all at the same time. Returns [{ sha, caption }].
+// They only become part of the site with the listing's commit (see publish).
+function savePhotos(photos) {
+  const checked = photos.map(p => {
+    const base64 = String(p.data || '').replace(/^data:[^,]*,/, '');
+    const bytes = Utilities.base64Decode(base64);
+    if (bytes.length > MAX_PHOTO_BYTES) throw userError('One of the photos is too big.');
+    if (!(bytes[0] === -1 && bytes[1] === -40)) throw userError('Photos must be JPEG.');   // JPEG files start with FF D8
+    return { base64, caption: str(p.caption, 60) };
+  });
+  if (!checked.length) return [];
+  const blobs = ghAll(checked.map(p => ['POST', '/git/blobs', { content: p.base64, encoding: 'base64' }]));
+  return checked.map((p, i) => ({ sha: blobs[i].sha, caption: p.caption }));
+}
+
+// Adds the listing and its (already uploaded) photos in a single commit.
 function publish(listing, photos, keyHash) {
   let id;
-  commit(head => {
-    const listings = readListings(head);
+  commit(listings => {
     id = uniqueId(listing, listings);
     const entry = Object.assign({}, listing, { id, keyHash });
-    const tree = [];
-
-    entry.photos = photos.map((p, i) => {
-      const bytes = Utilities.base64Decode(String(p.data || '').replace(/^data:[^,]*,/, ''));
-      if (bytes.length > MAX_PHOTO_BYTES) throw userError('One of the photos is too big.');
-      if (!(bytes[0] === -1 && bytes[1] === -40)) throw userError('Photos must be JPEG.');   // JPEG files start with FF D8
-      const path = `photos/${id}/${i + 1}.jpg`;
-      tree.push({ path, mode: '100644', type: 'blob', sha: blob(Utilities.base64Encode(bytes)) });
-      return { src: path, caption: str(p.caption, 60) };
-    });
-
+    const tree = photos.map((p, i) => ({ path: `photos/${id}/${i + 1}.jpg`, mode: '100644', type: 'blob', sha: p.sha }));
+    entry.photos = photos.map((p, i) => ({ src: `photos/${id}/${i + 1}.jpg`, caption: p.caption }));
     listings.push(entry);
     tree.push(listingsBlob(listings));
     return { message: `Add listing: ${entry.title}`, tree };
@@ -314,23 +320,32 @@ function publish(listing, photos, keyHash) {
   return id;
 }
 
-function blob(base64) {
-  return gh('POST', '/git/blobs', { content: base64, encoding: 'base64' }).sha;
-}
-
-function gh(method, path, body) {
+// ---- GitHub API ----
+// gh('GET', '/git/ref/heads/main') makes one request; ghAll([[method, path, body], ...]) makes several at once.
+function ghRequest(method, path, body) {
   const token = PropertiesService.getScriptProperties().getProperty('GITHUB_TOKEN');
   if (!token) throw new Error('GITHUB_TOKEN is missing in Script properties');
-  const options = {
+  const request = {
+    url: `https://api.github.com/repos/${REPO}${path}`,
     method,
     muteHttpExceptions: true,
     headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
   };
-  if (body) { options.contentType = 'application/json'; options.payload = JSON.stringify(body); }
-  const res = UrlFetchApp.fetch(`https://api.github.com/repos/${REPO}${path}`, options);
+  if (body) { request.contentType = 'application/json'; request.payload = JSON.stringify(body); }
+  return request;
+}
+function ghResult(res, method, path) {
   const code = res.getResponseCode();
   if (code >= 300) throw new Error(`GitHub ${method} ${path} -> ${code}: ${res.getContentText().slice(0, 300)}`);
   return JSON.parse(res.getContentText());
+}
+function gh(method, path, body) {
+  const request = ghRequest(method, path, body);
+  return ghResult(UrlFetchApp.fetch(request.url, request), method, path);
+}
+function ghAll(calls) {
+  const responses = UrlFetchApp.fetchAll(calls.map(c => ghRequest(...c)));
+  return responses.map((res, i) => ghResult(res, calls[i][0], calls[i][1]));
 }
 
 function reply(obj) {
