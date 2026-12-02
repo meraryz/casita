@@ -259,6 +259,7 @@ const Sublet = (() => {
         <div class="gal" tabindex="0" aria-label="${t('Photo gallery, swipe for more photos', 'גלריית תמונות, החליקו לתמונות נוספות')}">${slides}</div>
         ${back ? `<a class="back" href="./">${t('←', '→')} ${esc(back)}</a>` : ''}
         <span class="count"></span>
+        <button class="zoom" type="button" aria-label="${t('Show full photos', 'הצגת התמונות המלאות')}">⤢</button>
         <div class="dots" aria-hidden="true"></div>
       </div>
 
@@ -353,6 +354,44 @@ const Sublet = (() => {
       if (e.key === 'ArrowLeft') gal.scrollBy({ left: -gal.clientWidth, behavior: 'smooth' });
     });
     sync();
+
+    // Full photos: tap a photo (or ⤢) for a full-screen view that shows each photo whole, not cropped.
+    const current = () => Math.round(gal.scrollLeft / (gal.clientWidth || 1));
+    gal.addEventListener('click', e => { if (e.target.closest('.slide')) viewer(gal, current()); });
+    root.querySelector('.zoom').addEventListener('click', () => viewer(gal, current()));
+  }
+
+  function viewer(gal, start) {
+    const imgs = [...gal.querySelectorAll('img')];
+    const box = document.createElement('div');
+    box.className = 'viewer';
+    box.setAttribute('role', 'dialog');
+    box.innerHTML = `<div class="vstrip">${imgs.map(img => `<div class="vslide"><img src="${esc(img.getAttribute('src'))}" alt="${esc(img.alt)}"></div>`).join('')}</div>
+      <span class="vcount"></span>
+      <button class="vclose" type="button" aria-label="${t('Close', 'סגירה')}">✕</button>`;
+    document.body.append(box);
+    document.body.style.overflow = 'hidden';
+    const strip = box.querySelector('.vstrip'), vcount = box.querySelector('.vcount');
+    const at = () => Math.round(strip.scrollLeft / (strip.clientWidth || 1));
+    const sync = () => { vcount.textContent = `${at() + 1} / ${imgs.length}`; };
+    strip.scrollLeft = start * strip.clientWidth;
+    strip.addEventListener('scroll', () => requestAnimationFrame(sync));
+    sync();
+
+    // Closing: ✕, Esc, or the phone's back button (it gets its own history step).
+    history.pushState({ viewer: 1 }, '');
+    const close = () => {
+      removeEventListener('popstate', close); removeEventListener('keydown', key);
+      gal.scrollLeft = at() * gal.clientWidth;   // the listing shows the photo you ended on
+      box.remove(); document.body.style.overflow = '';
+    };
+    const key = e => {
+      if (e.key === 'Escape') history.back();
+      if (e.key === 'ArrowRight') strip.scrollBy({ left: strip.clientWidth, behavior: 'smooth' });
+      if (e.key === 'ArrowLeft') strip.scrollBy({ left: -strip.clientWidth, behavior: 'smooth' });
+    };
+    addEventListener('popstate', close); addEventListener('keydown', key);
+    box.querySelector('.vclose').addEventListener('click', () => history.back());
   }
 
   translatePage();   // every page loads this file at the end of <body>, so the page is already there
