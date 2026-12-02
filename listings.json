@@ -440,5 +440,100 @@
       "description": "אני מפנה את הדירה החמודה שלי"
     },
     "keyHash": "1e6ec4d7f814588ecf16fbe4b0e9cd0473a1a3ee2d13c8cb0dadc19b219821c0"
+  },
+  {
+    "id": "j28fuua",
+    "title": "Entire 3-room apartment in עיר תחתית",
+    "type": "Entire apartment",
+    "address": "בן יהודה, עיר תחתית, חיפה",
+    "neighborhood": "עיר תחתית",
+    "from": "2026-12-10",
+    "to": "2026-12-31",
+    "price": {
+      "total": 4000,
+      "billsIncluded": true
+    },
+    "lookingFor": [
+      "👤 Single",
+      "👥 Couple"
+    ],
+    "place": [
+      "🚪 3 rooms",
+      "📐 60 m²"
+    ],
+    "description": [],
+    "included": {
+      "private": [
+        "🛏️ Bedrooms",
+        "🍳 Kitchen",
+        "🚿 Bathroom",
+        "🛋️ Living room",
+        "🛋️ Furnished",
+        "❄️ AC",
+        "📶 Wi-Fi",
+        "🛡️ Shelter in the building"
+      ],
+      "shared": []
+    },
+    "notIncluded": [],
+    "nearby": [
+      "🅿️ Paid parking lot"
+    ],
+    "contact": {
+      "name": "מיכל",
+      "phone": "9725000000000",
+      "messenger": ""
+    },
+    "photos": [
+      {
+        "src": "photos/j28fuua/1.jpg",
+        "caption": ""
+      }
+    ],
+    "form": {
+      "type": [
+        "Entire apartment"
+      ],
+      "city": "חיפה",
+      "hood": "עיר תחתית",
+      "street": "בן יהודה",
+      "size": "60",
+      "rooms": "3",
+      "others": "1",
+      "roomSize": "",
+      "from": "2026-12-10",
+      "to": "2026-12-31",
+      "price": "4000",
+      "unit": [
+        "total"
+      ],
+      "bills": [
+        "yes"
+      ],
+      "bath": [
+        "shared"
+      ],
+      "amen": [
+        "🛋️ Furnished",
+        "❄️ AC",
+        "📶 Wi-Fi"
+      ],
+      "parking": [
+        "paid"
+      ],
+      "shelter": [
+        "building"
+      ],
+      "who": [
+        "👤 Single",
+        "👥 Couple"
+      ],
+      "name": "מיכל",
+      "phone": "05000000000",
+      "messenger": "",
+      "title": "",
+      "description": ""
+    },
+    "keyHash": "28c193f9b6d86bfadc5e0f62f267af2140bb0b0530a38fc7a915ca3f18c1da0d"
   }
 ]
