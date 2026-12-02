@@ -160,7 +160,6 @@
   const PUBLISH_URL = Sublet.PUBLISH_URL;
   const { t } = Sublet;   // t('English', 'עברית')
   const SITE_URL = 'https://meraryz.github.io/sublet/';
-  const GITHUB_REPO = 'meraryz/sublet';   // used to see when the new listing has finished publishing
   const MAX_PHOTOS = 10;
 
   // ================= Options people tap. Edit these lists to change the form. =================
@@ -588,7 +587,8 @@
   // After publishing, the site needs ~1 minute to rebuild. We show the link only once it's live:
   // if the link is opened (or pasted in WhatsApp) too early, GitHub remembers "page not found"
   // for up to 10 minutes, and WhatsApp shows no preview.
-  // To know when it's live without touching the link, we ask GitHub whether the build finished.
+  // So we check a different address (the link + ?t=…), which leaves the real link untouched.
+  // (We used to ask GitHub's API instead, but it allows only 60 checks an hour per connection.)
   function showPublished(id, title, key, phone) {
     const url = `${SITE_URL}${id}/`;
     const $ = s => document.getElementById(s);
@@ -613,7 +613,6 @@
     published.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
     const started = Date.now();
-    const commitMessage = `Add listing: ${title}`;   // the server commits with this message
     function ready() {
       $('pubTitle').textContent = t('✅ Your listing is live!', '✅ המודעה באוויר!');
       $('pubText').textContent = t('Share it on WhatsApp, the preview with photo and price will show up:', 'שתפו בוואטסאפ, תופיע תצוגה עם תמונה ומחיר:');
@@ -623,23 +622,18 @@
       $('pubLinkRow').hidden = false;
       $('pubShare').hidden = false;
     }
+    // The site rebuilds after each new listing (about a minute). Check every few seconds whether the
+    // listing's page is there yet. (?t=… so we never get an old cached "not found".)
     async function check() {
       try {
-        const r = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/actions/runs?branch=main&event=push&per_page=10`, { cache: 'no-store' });
-        if (r.ok) {
-          const runs = (await r.json()).workflow_runs;   // newest first
-          const mine = runs.findIndex(run => (run.head_commit?.message || '').startsWith(commitMessage));
-          // Live when our build, or a newer one (which includes our listing), finished successfully.
-          if (mine >= 0 && runs.slice(0, mine + 1).some(run => run.status === 'completed' && run.conclusion === 'success')) {
-            return setTimeout(ready, 1500);
-          }
-        }
+        const r = await fetch(`${url}?t=${Date.now()}`, { method: 'HEAD', cache: 'no-store' });
+        if (r.ok) return ready();
       } catch (e) {}
       // Give up waiting after 4 minutes and show the link anyway.
       if (Date.now() - started > 4 * 60 * 1000) return ready();
-      setTimeout(check, 4000);
+      setTimeout(check, 3000);
     }
-    setTimeout(check, 8000);
+    setTimeout(check, 15000);
   }
 
   document.getElementById('keyCopy').addEventListener('click', async e => {
