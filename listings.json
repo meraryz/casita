@@ -339,5 +339,106 @@
       "description": ""
     },
     "keyHash": "a5335f8c16852bf350336ce650b28e6ffcb7dc7f4f66fa252d42d9261caf0479"
+  },
+  {
+    "id": "2026-12-03",
+    "title": "הדירה החמודה שלי",
+    "type": "Entire apartment",
+    "address": "בן יהודה, לב העיר, תל אביב",
+    "neighborhood": "לב העיר",
+    "from": "2026-12-03",
+    "to": "2026-12-30",
+    "price": {
+      "total": 5000,
+      "billsIncluded": true
+    },
+    "lookingFor": [
+      "👤 Single",
+      "👥 Couple",
+      "🐾 Pets welcome"
+    ],
+    "place": [
+      "🚪 3 rooms",
+      "📐 60 m²"
+    ],
+    "description": [
+      "אני מפנה את הדירה החמודה שלי"
+    ],
+    "included": {
+      "private": [
+        "🛏️ Bedrooms",
+        "🍳 Kitchen",
+        "🚿 Bathroom",
+        "🛋️ Living room",
+        "🛋️ Furnished",
+        "❄️ AC",
+        "📶 Wi-Fi",
+        "🧺 Washing machine"
+      ],
+      "shared": []
+    },
+    "notIncluded": [],
+    "nearby": [
+      "🅿️ Paid parking lot",
+      "🛡️ Public shelter"
+    ],
+    "contact": {
+      "name": "אביעד",
+      "phone": "972549202054",
+      "messenger": ""
+    },
+    "photos": [
+      {
+        "src": "photos/2026-12-03/1.jpg",
+        "caption": "סלון"
+      }
+    ],
+    "form": {
+      "type": [
+        "Entire apartment"
+      ],
+      "city": "תל אביב",
+      "hood": "לב העיר",
+      "street": "בן יהודה",
+      "size": "60",
+      "rooms": "3",
+      "others": "1",
+      "roomSize": "",
+      "from": "2026-12-03",
+      "to": "2026-12-30",
+      "price": "5000",
+      "unit": [
+        "total"
+      ],
+      "bills": [
+        "yes"
+      ],
+      "bath": [
+        "shared"
+      ],
+      "amen": [
+        "🛋️ Furnished",
+        "❄️ AC",
+        "📶 Wi-Fi",
+        "🧺 Washing machine"
+      ],
+      "parking": [
+        "paid"
+      ],
+      "shelter": [
+        "nearby"
+      ],
+      "who": [
+        "👤 Single",
+        "👥 Couple",
+        "🐾 Pets welcome"
+      ],
+      "name": "אביעד",
+      "phone": "0549202054",
+      "messenger": "",
+      "title": "הדירה החמודה שלי",
+      "description": "אני מפנה את הדירה החמודה שלי"
+    },
+    "keyHash": "1e6ec4d7f814588ecf16fbe4b0e9cd0473a1a3ee2d13c8cb0dadc19b219821c0"
   }
 ]
