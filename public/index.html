@@ -8,9 +8,10 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Casita · Short-term rentals in Tel Aviv">
 <meta property="og:description" content="Sublets and short-term rooms in Tel Aviv.">
-<meta property="og:url" content="https://meraryz.github.io/casita/">
+<meta property="og:url" content="https://SITE/">
 <meta property="og:site_name" content="Casita">
-<meta property="og:image" content="https://meraryz.github.io/casita/og/home.jpg">
+<!-- https://SITE/ becomes the site's real address (server/casita.js) -->
+<meta property="og:image" content="https://SITE/og-home.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -117,7 +118,7 @@
       const l = listings.find(x => x.id === id);
       return `<li><strong>${l ? esc(Sublet.tx(l.title)) : Sublet.t('Your new listing', 'המודעה החדשה שלך')}</strong>${l ?
         `<a class="btn alt small" href="${listingUrl(id)}">${Sublet.t('Open', 'פתיחה')}</a>` :
-        `<span>${Sublet.t('It shows up here a few minutes after posting.', 'היא תופיע כאן כמה דקות אחרי הפרסום.')}</span>`}</li>`;
+        `<span>${Sublet.t("It isn't on the site right now.", 'היא לא נמצאת באתר כרגע.')}</span>`}</li>`;
     }).join('');
   }
   $('keyForm').addEventListener('submit', async e => {

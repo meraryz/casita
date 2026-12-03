@@ -99,10 +99,10 @@ const Sublet = (() => {
   }
 
   // ================= The publishing server =================
-  // server/publish.gs: new listings, and edits / deletes.
-  const PUBLISH_URL = 'https://script.google.com/macros/s/AKfycbyuyI9QACnovoRlmm1iOliIgiqKlm_RTUQBHvfSdH8WHLM7fY_v-adi4t1x-R-HEQlz1g/exec';
+  // server/casita.js (on Cloudflare): new listings, edits, deletes, keys, admin sign-in.
+  const PUBLISH_URL = '/api';
 
-  // Sends data to the server. Plain text, so the browser sends it straight to Google (no extra permission check).
+  // Sends data to the server.
   async function post(data) {
     const res = await fetch(PUBLISH_URL, { method: 'POST', body: JSON.stringify(data) });
     const result = await res.json();
@@ -176,10 +176,9 @@ const Sublet = (() => {
   };
 
   // ---- Loading data ----
-  // All listings live in listings.json. To move to a real database later,
-  // only this function needs to change.
+  // All listings, from the database (server/casita.js answers /listings.json).
   async function loadListings() {
-    const res = await fetch('listings.json', { cache: 'no-cache' });
+    const res = await fetch('/listings.json', { cache: 'no-cache' });
     if (!res.ok) throw new Error('Could not load listings.json');
     return res.json();
   }

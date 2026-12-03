@@ -113,7 +113,7 @@
     <section class="done" id="published" hidden>
       <h2 id="pubTitle"></h2>
       <p id="pubText"></p>
-      <p class="link" id="pubLinkRow" hidden><a id="pubLink" href="#"></a></p>
+      <p class="link" id="pubLinkRow" hidden><a id="pubLink" href="#" dir="ltr"></a></p>
       <div class="keybox" id="keyBox" hidden>
         <span class="gl" data-he="קוד המודעה שלך">Your listing key</span>
         <strong class="key" id="keyText"></strong>
@@ -129,18 +129,6 @@
       </div>
     </section>
 
-    <!-- Fallback when PUBLISH_URL isn't set: add the data to listings.json by hand. -->
-    <section class="done" id="done" hidden>
-      <h2>Your listing is ready 🎉</h2>
-      <ol>
-        <li>Copy the listing data below.</li>
-        <li>Paste it into <code>listings.json</code>, inside the <code>[ ]</code>, with a comma after the listing before it.</li>
-        <li id="photoStep">Put your photos in <code></code>.</li>
-        <li>Commit and push. It goes live at <code id="liveUrl"></code>.</li>
-      </ol>
-      <div class="actions" style="margin-bottom:12px"><button class="btn dark small" type="button" id="copy">Copy listing data</button></div>
-      <pre id="json"></pre>
-    </section>
   </div>
 
   <!-- On a computer it sits beside the form. On a phone it opens full screen from the "Preview" button. -->
@@ -155,12 +143,10 @@
 
 <script src="listing.js"></script>
 <script>
-  // ================= Where "Publish listing" sends the listing =================
-  // The Google Apps Script web app URL (see server/README.md). Leave empty to get the
-  // listing data to add to listings.json by hand instead.
+  // ================= Where "Publish listing" sends the listing (server/casita.js) =================
   const PUBLISH_URL = Sublet.PUBLISH_URL;
   const { t } = Sublet;   // t('English', 'עברית')
-  const SITE_URL = 'https://meraryz.github.io/casita/';
+  const SITE_URL = location.origin + '/';   // a listing's link is SITE_URL + id + '/'
   const MAX_PHOTOS = 10;
 
   // ================= Options people tap. Edit these lists to change the form. =================
@@ -230,7 +216,6 @@
   const f = form.elements;
   const preview = document.getElementById('preview');
   const picsList = document.getElementById('pics');
-  const done = document.getElementById('done');
   const SAVE_KEY = 'sublet-draft';
 
   let photos = [];   // photos picked from this device: { file, url (temporary, for the preview), caption }
@@ -492,7 +477,7 @@
       const other = form.querySelector(`input[value="${pair.find(v => v !== t.value)}"]`);
       if (other) other.checked = false;
     }
-    saveDraft(); update(); done.hidden = true;
+    saveDraft(); update();
   });
 
   // "Clear form" empties everything except your name and contact details.
@@ -505,7 +490,6 @@
     photos.forEach(p => URL.revokeObjectURL(p.url));
     photos = [];
     drawPhotos(); saveDraft(); update();
-    done.hidden = true;
     scrollTo({ top: 0, behavior: 'smooth' });
   }
   // Tap twice to clear, so one stray tap doesn't wipe the form.
@@ -561,6 +545,67 @@
     return canvas.toDataURL('image/jpeg', 0.8);
   }
 
+  // ================= The WhatsApp preview =================
+  // WhatsApp shows a picture and two lines of text for a link. We make them here, when the listing is
+  // posted or edited, in the language the listing was written in: the cover photo with the dates and
+  // price on a dark band (1200x630), the title, and "dates · address · total price".
+  async function whatsappPreview(listing, cover) {
+    const { tx, money } = Sublet;
+    const date = iso => iso.split('-').reverse().join('/');
+    const total = t(`${money(listing.price.total)} total`, `${money(listing.price.total)} סה״כ`);
+    const text = {
+      title: tx(listing.title),
+      desc: [`${date(listing.from)} – ${date(listing.to)}`, listing.address || listing.neighborhood, total].filter(Boolean).join(' · '),
+    };
+    try {
+      const fonts = ["700 66px 'Bricolage Grotesque'", "700 38px 'DM Sans'", '700 38px Rubik'];
+      await Promise.all(fonts.map(font => document.fonts.load(font, 'אabc0')));
+      const img = new Image();
+      img.src = cover || 'photos/building.svg';
+      await img.decode();
+
+      const W = 1200, H = 630, BAND = 190, c = document.createElement('canvas');
+      c.width = W; c.height = H;
+      const g = c.getContext('2d');
+      // The photo fills the top, cropped to fit (like CSS background-size: cover).
+      const ph = H - BAND, scale = Math.max(W / img.naturalWidth, ph / img.naturalHeight);
+      const iw = img.naturalWidth * scale, ih = img.naturalHeight * scale;
+      g.drawImage(img, (W - iw) / 2, (ph - ih) / 2, iw, ih);
+      g.fillStyle = '#12262e';
+      g.fillRect(0, ph, W, BAND);
+
+      // Text is centered so it still reads when WhatsApp crops the image to a square.
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      const fit = (s, max) => { while (s.length > 1 && g.measureText(s).width > max) s = s.slice(0, -2) + '…'; return s; };
+      const write = (s, font, color, y, rtl) => {
+        g.font = font; g.fillStyle = color; g.direction = rtl ? 'rtl' : 'ltr';
+        g.fillText(fit(s, W - 120), W / 2, y);
+      };
+      const rtl = Sublet.lang === 'he';
+      // Dates: 05/12 – 20/12/2026 (the year once when both dates are in the same year). Always left to right.
+      const [from, to] = [listing.from, listing.to].map(d => d.split('-').reverse());
+      const dates = from[2] === to[2] ? `${from[0]}/${from[1]} – ${to.join('/')}` : `${from.join('/')} – ${to.join('/')}`;
+      write(dates, "700 66px 'Bricolage Grotesque', Rubik, sans-serif", '#fff', ph + 68, false);
+      write([total, listing.neighborhood].filter(Boolean).join('  ·  '), "700 38px 'DM Sans', Rubik, sans-serif", '#f4b63d', ph + 136, rtl);
+
+      // The type tag on top of the photo.
+      if (listing.type) {
+        g.font = "700 30px 'DM Sans', Rubik, sans-serif";
+        g.direction = rtl ? 'rtl' : 'ltr';
+        const tag = tx(listing.type), w = g.measureText(tag).width + 48;
+        g.fillStyle = 'rgba(18,38,46,.85)';
+        g.beginPath(); g.roundRect((W - w) / 2, 36, w, 52, 26); g.fill();
+        g.fillStyle = '#fff';
+        g.fillText(tag, W / 2, 63);
+      }
+      text.image = c.toDataURL('image/jpeg', 0.85);
+    } catch (e) {
+      console.warn('No preview image', e);   // the server then uses the cover photo
+    }
+    return text;
+  }
+
   async function publish(listing) {
     submitBtn.disabled = true;
     pubError.hidden = true;
@@ -568,10 +613,9 @@
       submitBtn.textContent = photos.length ? t('Preparing photos…', 'מכין תמונות…') : t('Publishing…', 'מפרסם…');
       const photoData = await Promise.all(photos.map(async p => ({ data: await p.data, caption: p.caption })));
       submitBtn.textContent = t('Publishing…', 'מפרסם…');
-      // Sent as plain text so the browser sends it straight to Google (no extra permission check).
       const res = await fetch(PUBLISH_URL, {
         method: 'POST',
-        body: JSON.stringify({ listing, photos: photoData, trap: f.trap.value }),
+        body: JSON.stringify({ listing, photos: photoData, og: await whatsappPreview(listing, photos[0]?.url), trap: f.trap.value }),
       });
       const result = await res.json();
       if (!result.ok) throw new Error(Sublet.tx(result.error));
@@ -585,11 +629,6 @@
     }
   }
 
-  // After publishing, the site needs ~1 minute to rebuild. We show the link only once it's live:
-  // if the link is opened (or pasted in WhatsApp) too early, GitHub remembers "page not found"
-  // for up to 10 minutes, and WhatsApp shows no preview.
-  // So we check a different address (the link + ?t=…), which leaves the real link untouched.
-  // (We used to ask GitHub's API instead, but it allows only 60 checks an hour per connection.)
   function showPublished(id, title, key, phone) {
     const url = `${SITE_URL}${id}/`;
     const $ = s => document.getElementById(s);
@@ -606,35 +645,15 @@
     form.hidden = true;
     clearBtn.hidden = true;
     published.hidden = false;
-    // The listing is saved: say so right away. Only its link needs another minute (the site rebuilds).
-    $('pubTitle').textContent = t('✅ Your listing is posted!', '✅ המודעה פורסמה!');
-    $('pubText').textContent = t('⏳ Your link will show up here in about a minute.', '⏳ הקישור יופיע כאן בעוד כדקה.');
-    $('pubLinkRow').hidden = true;
-    $('pubShare').hidden = true;
+    // The listing is live the moment it's saved (its page is made on request): show its link right away.
+    $('pubTitle').textContent = t('✅ Your listing is live!', '✅ המודעה באוויר!');
+    $('pubText').textContent = t('Share it on WhatsApp, the preview with photo and price will show up:', 'שתפו בוואטסאפ, תופיע תצוגה עם תמונה ומחיר:');
+    $('pubLink').href = url;
+    $('pubLink').textContent = url.replace(/^https?:\/\//, '');
+    $('pubShare').href = `https://wa.me/?text=${encodeURIComponent(url)}`;
+    $('pubLinkRow').hidden = false;
+    $('pubShare').hidden = false;
     published.scrollIntoView({ behavior: 'smooth', block: 'start' });
-
-    const started = Date.now();
-    function ready() {
-      $('pubTitle').textContent = t('✅ Your listing is live!', '✅ המודעה באוויר!');
-      $('pubText').textContent = t('Share it on WhatsApp, the preview with photo and price will show up:', 'שתפו בוואטסאפ, תופיע תצוגה עם תמונה ומחיר:');
-      $('pubLink').href = url;
-      $('pubLink').textContent = url.replace('https://', '');
-      $('pubShare').href = `https://wa.me/?text=${encodeURIComponent(url)}`;
-      $('pubLinkRow').hidden = false;
-      $('pubShare').hidden = false;
-    }
-    // The site rebuilds after each new listing (about a minute). Check every few seconds whether the
-    // listing's page is there yet. (?t=… so we never get an old cached "not found".)
-    async function check() {
-      try {
-        const r = await fetch(`${url}?t=${Date.now()}`, { method: 'HEAD', cache: 'no-store' });
-        if (r.ok) return ready();
-      } catch (e) {}
-      // Give up waiting after 4 minutes and show the link anyway.
-      if (Date.now() - started > 4 * 60 * 1000) return ready();
-      setTimeout(check, 3000);
-    }
-    setTimeout(check, 15000);
   }
 
   document.getElementById('keyCopy').addEventListener('click', async e => {
@@ -655,25 +674,7 @@
     if (submitBtn.disabled || !check()) return;
     const listing = readForm();
     if (editing) return saveEdit(listing);
-    if (PUBLISH_URL) return publish(listing);
-    // No server yet: show the data to add to listings.json by hand.
-    document.getElementById('json').textContent = JSON.stringify(listing, null, 2);
-    document.getElementById('liveUrl').textContent = `meraryz.github.io/casita/${listing.id}/`;
-    const photoStep = document.getElementById('photoStep');
-    photoStep.hidden = photos.length === 0;
-    photoStep.querySelector('code').textContent = `photos/${listing.id}/`;
-    done.hidden = false;
-    done.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  });
-
-  document.getElementById('copy').addEventListener('click', async e => {
-    try {
-      await navigator.clipboard.writeText(document.getElementById('json').textContent);
-      e.target.textContent = t('Copied ✓', 'הועתק ✓');
-    } catch (err) {
-      e.target.textContent = 'Select the text below and copy it';
-    }
-    setTimeout(() => e.target.textContent = 'Copy listing data', 2500);
+    publish(listing);
   });
 
   // ================= Edit a listing (create.html?edit=<id>) =================
@@ -742,7 +743,8 @@
     pubError.hidden = true;
     submitBtn.textContent = t('Saving…', 'שומר…');
     try {
-      await Sublet.post({ action: 'update', id: editing.id, listing: addExtras(listing), ...Sublet.auth(editing.id) });
+      const og = await whatsappPreview(listing, editing.photos?.[0]?.src);
+      await Sublet.post({ action: 'update', id: editing.id, listing: addExtras(listing), og, ...Sublet.auth(editing.id) });
       form.hidden = true;
       document.getElementById('saved').hidden = false;
       scrollTo({ top: 0, behavior: 'smooth' });
@@ -770,7 +772,7 @@
       const a = Sublet.auth(editId);
       if (!a.password && !a.key) throw new Error(t('To edit this listing, open it, tap "Is this your listing?" and enter its key.', 'כדי לערוך את המודעה, פתחו אותה, הקישו "המודעה שלך?" והזינו את הקוד.'));
       const l = (await Sublet.loadListings()).find(x => x.id === editId);
-      if (!l) throw new Error(t("This listing isn't on the site. If you just posted it, try again in a few minutes.", 'המודעה לא נמצאת באתר. אם פרסמת אותה עכשיו, נסו שוב בעוד כמה דקות.'));
+      if (!l) throw new Error(t("This listing isn't on the site (anymore).", 'המודעה לא נמצאת באתר (יותר).'));
       editing = l;
       form.reset();
       fillForm(l.form || answersFromListing(l));

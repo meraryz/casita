@@ -1,68 +1,40 @@
-# Publishing server setup (one time, ~5 minutes)
+# Setting up Casita on Cloudflare
 
-`publish.gs` runs on Google Apps Script (free, uses your Google account). When someone taps
-**Publish listing**, it saves the listing and photos to this GitHub repo in one commit.
-GitHub then builds the site, and the listing is live ~2 minutes later.
+One time, all in the Cloudflare dashboard (dash.cloudflare.com). Free plan, no credit card.
 
-## 1. Make a GitHub token (lets the script save to this repo only)
+## 1. The database
 
-1. Open https://github.com/settings/personal-access-tokens/new
-2. **Token name:** `casita publishing`
-3. **Expiration:** 1 year (put a reminder in your calendar to make a new one)
-4. **Repository access:** *Only select repositories* → pick `meraryz/casita`
-5. **Permissions** → **Repository permissions** → **Contents** → *Read and write*
-6. Click **Generate token** and copy it (it starts with `github_pat_`). Keep it secret.
+1. Left menu: **Storage & databases → D1 SQL database → Create database**.
+2. Name: `casita` → **Create**.
+3. Open it → **Console** tab. Paste all of `server/schema.sql` → **Execute**.
+4. Moving the listings from the GitHub version (one time): paste all of `server/import.sql` → **Execute**.
 
-## 2. Create the script
+## 2. The site
 
-1. Open https://script.google.com and click **New project**
-2. Click "Untitled project" at the top and rename it `Casita publishing`
-3. Delete everything in `Code.gs` and paste the whole content of `server/publish.gs`
-4. Click 💾 **Save**
+1. Left menu: **Compute → Workers & Pages → Create → Pages** tab → **Import an existing Git repository**.
+2. Connect GitHub, pick the **casita** repo → **Begin setup**.
+3. Project name: `casita`. Framework preset: **None**. Build command: *(empty)*. Build output directory: `public`.
+4. **Save and Deploy**. Your address is shown at the end (e.g. `casita-xyz.pages.dev`).
 
-## 3. Give the script the token
+## 3. Connect the database and the passwords
 
-1. Click ⚙️ **Project Settings** (left sidebar)
-2. Scroll to **Script Properties** → **Add script property**
-3. Property: `GITHUB_TOKEN`, Value: the token from step 1 → **Save script properties**
+In the Pages project → **Settings**:
 
-Add a second property: `ADMIN_PASSWORD`, Value: a password of your choice.
-It unlocks the **Admin** view on the home page (edit and delete listings).
+1. **Bindings → Add → D1 database**: Variable name `DB`, database `casita` → **Save**.
+2. **Variables and Secrets → Add** (type **Secret**), for **Production**:
+   - `ADMIN_PASSWORD`: the admin password (to see all listings, and edit or delete any of them).
+   - `KEY_SECRET`: any long random text. To keep the keys of listings moved over from the GitHub version
+     working, use the same value as before: Google Apps Script → Project Settings → Script properties → `KEY_SECRET`.
+3. **Deployments** → the latest one → **⋯ → Retry deployment**, so the settings take effect.
 
-## 4. Check it works
-
-1. Back in the **Editor** (`< >` in the sidebar), pick `testSetup` in the function dropdown at the top and click **Run**
-2. Google asks for permission: **Review permissions** → choose your account →
-   "Google hasn't verified this app" → **Advanced** → **Go to Casita publishing (unsafe)** → **Allow**.
-   (It's "unverified" only because you wrote it yourself.)
-3. The log at the bottom should say: `Connected to meraryz/casita. Can write: true`
-
-## 5. Put it online
-
-1. Click **Deploy** (top right) → **New deployment**
-2. Click ⚙️ next to "Select type" → **Web app**
-3. **Execute as:** *Me* · **Who has access:** *Anyone*
-4. Click **Deploy** and copy the **Web app URL** (ends with `/exec`)
-5. Put that URL in `listing.js`: `const PUBLISH_URL = 'https://script.google.com/macros/s/.../exec';`
-   then commit and push.
-
-## Changing the script later
-
-Edit the code, save, then **Deploy** → **Manage deployments** → ✏️ → **Version: New version** → **Deploy**.
-The URL stays the same.
+Check: open `https://<your address>/api`. It should show `{"ok":true,"service":"casita"}`.
 
 ## Good to know
 
-- Listings go live immediately, there's no approval. The home page lists all listings only for the admin:
-  tap **Admin** at the bottom and enter the `ADMIN_PASSWORD`. Everyone else only reaches a listing through
-  its link. (The list is hidden, not secret: `listings.json` itself is public.)
-- To edit or delete a listing, open it: **Edit listing / Delete listing** are at the bottom of the page for
-  the admin and the owner. Changes are live ~2 minutes later.
-- Each new listing gets a **listing key** (e.g. `K7MP-Q4XD`), shown once after posting and remembered in
-  that browser. On another device the owner opens the listing → **Is this your listing?** → enters the key
-  (or enters it on the home page), no account needed. `listings.json` only stores a fingerprint of each key (`keyHash`), made with
-  `KEY_SECRET`: the script creates that property by itself the first time. Don't change or delete it,
-  or every existing key stops working. Lost keys: the admin can still edit or delete any listing.
-- Limits: 10 photos per listing (shrunk to ~150 KB each in the browser, as soon as they are picked), 30 listings per hour in total.
-- A hidden "trap" field catches simple spam bots: their posts are silently ignored.
-- Testing `create.html` on your computer with `PUBLISH_URL` set publishes **for real**.
+- A listing is live the moment it's posted. Its link is `https://<your address>/<id>/`.
+- Owners edit or delete their listing with its key ("Is this your listing?" at the bottom of the listing).
+  The admin can do it with the admin password.
+- The home page shows all listings only to the admin. That's hidden, not secret: `/listings.json` is public
+  (the keys are never in it).
+- Limits: 30 new listings an hour (site-wide), 20 wrong admin passwords an hour, 200 wrong keys an hour.
+- To see or fix data by hand: D1 → casita → Console, e.g. `SELECT id, data FROM listings;`

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- BUILD:HEAD  build.js puts each listing's WhatsApp preview tags here -->
+<!-- BUILD:HEAD  the server (server/casita.js) puts each listing's WhatsApp preview tags here -->
 <title>Casita listing</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,8 +11,8 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<!-- One template shows any listing. build.js turns it into a page per listing (old-north-2026-11-28/index.html),
-     and listing.html?id=old-north-2026-11-28 also works. -->
+<!-- One template shows any listing. The server fills it in for each listing's link (/k7mp4qx/),
+     and listing.html?id=k7mp4qx also works. -->
 <div id="app"></div>
 
 <script src="listing.js"></script>
@@ -44,7 +44,7 @@
       setTimeout(() => toast.classList.remove('show'), 2200);
     }));
   } else
-  // Pages made by build.js carry their own data (window.LISTING); otherwise load listings.json.
+  // A listing's link (/k7mp4qx/) comes with its data (window.LISTING); otherwise load listings.json.
   (window.LISTING ? Promise.resolve([window.LISTING]) : Sublet.loadListings()).then(listings => {
     const listing = listings.find(l => l.id === id);
     if (!listing) {
