@@ -719,5 +719,94 @@
     },
     "lang": "he",
     "keyHash": "5e56a359b7e526200f3b3d1651bb95f4d4285580921b31d2c327b4dbe9b200a4"
+  },
+  {
+    "id": "nk2t49z",
+    "title": "Entire 2-room apartment in לב העיר",
+    "type": "Entire apartment",
+    "address": "פלורנטין, לב העיר, תל אביב",
+    "neighborhood": "לב העיר",
+    "from": "2026-12-04",
+    "to": "2026-12-11",
+    "price": {
+      "total": 1400,
+      "perNight": 200,
+      "billsIncluded": false
+    },
+    "lookingFor": [
+      "👤 Single",
+      "👥 Couple",
+      "🐾 Pets welcome"
+    ],
+    "place": [
+      "🚪 2 rooms",
+      "📐 30 m²"
+    ],
+    "description": [],
+    "included": {
+      "private": [
+        "🛏️ Bedroom",
+        "🍳 Kitchen",
+        "🚿 Bathroom",
+        "🛋️ Living room",
+        "🛋️ Furnished",
+        "❄️ AC",
+        "🛡️ Shelter in the building"
+      ],
+      "shared": []
+    },
+    "notIncluded": [],
+    "nearby": [
+      "🅿️ Free street parking"
+    ],
+    "contact": {
+      "name": "אביעד",
+      "phone": "972500000000",
+      "messenger": ""
+    },
+    "photos": [],
+    "form": {
+      "type": [
+        "Entire apartment"
+      ],
+      "city": "תל אביב",
+      "hood": "לב העיר",
+      "street": "פלורנטין",
+      "size": "30",
+      "rooms": "2",
+      "others": "1",
+      "roomSize": "",
+      "from": "2026-12-04",
+      "to": "2026-12-11",
+      "price": "200",
+      "unit": [
+        "night"
+      ],
+      "bath": [
+        "shared"
+      ],
+      "amen": [
+        "🛋️ Furnished",
+        "❄️ AC"
+      ],
+      "parking": [
+        "street"
+      ],
+      "shelter": [
+        "building"
+      ],
+      "who": [
+        "👤 Single",
+        "👥 Couple",
+        "🐾 Pets welcome"
+      ],
+      "name": "אביעד",
+      "phone": "0500000000",
+      "messenger": "",
+      "title": "",
+      "description": ""
+    },
+    "lang": "he",
+    "keyHash": "36e671b66b0646ea1ab6c660359364a0bd134cd25b43f829ca78730f8bf58e5b"
   }
 ]
