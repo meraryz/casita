@@ -109,6 +109,9 @@ a{color:var(--sea)}
 /* ---------- 3. Home page ---------- */
 .site{max-width:1000px;margin:0 auto;padding:0 16px 40px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:20px}
+.logo{font:700 22px/1 var(--f-display);letter-spacing:-.02em;color:var(--ink);text-decoration:none;display:inline-block}
+.top>div>.logo{display:block;width:max-content;margin-bottom:10px}
+.owner .logo{display:block;width:max-content;margin:18px auto 0;font-size:18px;color:var(--muted)}
 .brand{font:700 26px/1 var(--f-display);margin:0;color:var(--ink);text-decoration:none}
 .lead{margin:0 0 16px;color:var(--muted)}
 .top .lead{margin:6px 0 0}

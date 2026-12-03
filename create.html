@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title data-he="פרסום מודעה · Sublet">Create a listing · Sublet</title>
+<title data-he="פרסום מודעה · Casita">Create a listing · Casita</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=DM+Sans:wght@400;500;700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
@@ -13,6 +13,7 @@
 <div class="create">
   <header class="top">
     <a class="btn alt small" href="./" id="backLink" data-he="→ דף הבית">← Home</a>
+    <a class="logo" href="./" lang="en" dir="ltr">Casita</a>
     <button class="langbtn" type="button"></button>
   </header>
 
@@ -159,7 +160,7 @@
   // listing data to add to listings.json by hand instead.
   const PUBLISH_URL = Sublet.PUBLISH_URL;
   const { t } = Sublet;   // t('English', 'עברית')
-  const SITE_URL = 'https://meraryz.github.io/sublet/';
+  const SITE_URL = 'https://meraryz.github.io/casita/';
   const MAX_PHOTOS = 10;
 
   // ================= Options people tap. Edit these lists to change the form. =================
@@ -598,8 +599,8 @@
       Sublet.saveKey(id, key);
       $('keyText').textContent = key;
       $('keyWa').hidden = !phone;
-      $('keyWa').href = `https://wa.me/${phone}?text=${encodeURIComponent(t(`My Sublet listing key: ${key}\n(to edit or delete "${title}": ${url} → Is this your listing?)`,
-      `קוד המודעה שלי ב-Sublet: ${key}\n(לעריכה או מחיקה של "${Sublet.tx(title)}": ${url} ← "המודעה שלך?")`))}`;
+      $('keyWa').href = `https://wa.me/${phone}?text=${encodeURIComponent(t(`My Casita listing key: ${key}\n(to edit or delete "${title}": ${url} → Is this your listing?)`,
+      `קוד המודעה שלי ב-Casita: ${key}\n(לעריכה או מחיקה של "${Sublet.tx(title)}": ${url} ← "המודעה שלך?")`))}`;
     }
     try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
     form.hidden = true;
@@ -657,7 +658,7 @@
     if (PUBLISH_URL) return publish(listing);
     // No server yet: show the data to add to listings.json by hand.
     document.getElementById('json').textContent = JSON.stringify(listing, null, 2);
-    document.getElementById('liveUrl').textContent = `meraryz.github.io/sublet/${listing.id}/`;
+    document.getElementById('liveUrl').textContent = `meraryz.github.io/casita/${listing.id}/`;
     const photoStep = document.getElementById('photoStep');
     photoStep.hidden = photos.length === 0;
     photoStep.querySelector('code').textContent = `photos/${listing.id}/`;
@@ -755,7 +756,7 @@
   }
 
   async function startEdit() {
-    document.title = t('Edit listing · Sublet', 'עריכת מודעה · Sublet');
+    document.title = t('Edit listing · Casita', 'עריכת מודעה · Casita');
     document.querySelector('.ctitle').textContent = t('Edit listing', 'עריכת המודעה');
     clearBtn.hidden = true;
     submitBtn.textContent = t('Save changes', 'שמירת השינויים');

@@ -1,4 +1,4 @@
-// Sublet publishing server (Google Apps Script).
+// Casita publishing server (Google Apps Script).
 //
 // create.html sends a new listing here. This script checks it, then saves it to the GitHub repo
 // in one commit: the listing goes into listings.json and its photos into photos/<id>/.
@@ -10,7 +10,7 @@
 // Setup: see server/README.md. The GitHub token and the admin password live in this script's settings
 // (Project Settings -> Script properties -> GITHUB_TOKEN, ADMIN_PASSWORD), never in the code.
 
-const REPO = 'meraryz/sublet';
+const REPO = 'meraryz/casita';
 const BRANCH = 'main';
 const MAX_PHOTOS = 10;
 const MAX_PHOTO_BYTES = 2 * 1024 * 1024;   // photos are shrunk in the browser first, so ~150 KB each
@@ -48,7 +48,7 @@ function doPost(e) {
 
 // Opening the URL in a browser shows this, handy to check the deployment works.
 function doGet() {
-  return reply({ ok: true, service: 'sublet publishing' });
+  return reply({ ok: true, service: 'casita publishing' });
 }
 
 // Run this once from the editor (select testSetup, click Run) to check the token works.

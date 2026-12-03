@@ -7,16 +7,16 @@ GitHub then builds the site, and the listing is live ~2 minutes later.
 ## 1. Make a GitHub token (lets the script save to this repo only)
 
 1. Open https://github.com/settings/personal-access-tokens/new
-2. **Token name:** `sublet publishing`
+2. **Token name:** `casita publishing`
 3. **Expiration:** 1 year (put a reminder in your calendar to make a new one)
-4. **Repository access:** *Only select repositories* → pick `meraryz/sublet`
+4. **Repository access:** *Only select repositories* → pick `meraryz/casita`
 5. **Permissions** → **Repository permissions** → **Contents** → *Read and write*
 6. Click **Generate token** and copy it (it starts with `github_pat_`). Keep it secret.
 
 ## 2. Create the script
 
 1. Open https://script.google.com and click **New project**
-2. Click "Untitled project" at the top and rename it `Sublet publishing`
+2. Click "Untitled project" at the top and rename it `Casita publishing`
 3. Delete everything in `Code.gs` and paste the whole content of `server/publish.gs`
 4. Click 💾 **Save**
 
@@ -33,9 +33,9 @@ It unlocks the **Admin** view on the home page (edit and delete listings).
 
 1. Back in the **Editor** (`< >` in the sidebar), pick `testSetup` in the function dropdown at the top and click **Run**
 2. Google asks for permission: **Review permissions** → choose your account →
-   "Google hasn't verified this app" → **Advanced** → **Go to Sublet publishing (unsafe)** → **Allow**.
+   "Google hasn't verified this app" → **Advanced** → **Go to Casita publishing (unsafe)** → **Allow**.
    (It's "unverified" only because you wrote it yourself.)
-3. The log at the bottom should say: `Connected to meraryz/sublet. Can write: true`
+3. The log at the bottom should say: `Connected to meraryz/casita. Can write: true`
 
 ## 5. Put it online
 

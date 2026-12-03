@@ -1,6 +1,6 @@
-# sublet
+# Casita
 
-A small site for sublet listings. Plain HTML, CSS and JavaScript: no frameworks, no npm install.
+Casita: a small site for sublet listings. Plain HTML, CSS and JavaScript: no frameworks, no npm install.
 
 ## Files
 
@@ -24,7 +24,7 @@ To change the design of every listing, edit `render()` in `listing.js` and/or `s
 WhatsApp doesn't run JavaScript, so it only sees the `<meta>` tags written in the page.
 `build.js` therefore makes, for every listing:
 
-- `_site/<id>/index.html`, a page with that listing's preview tags. **This is the link to share:** `https://meraryz.github.io/sublet/<id>/`
+- `_site/<id>/index.html`, a page with that listing's preview tags. **This is the link to share:** `https://meraryz.github.io/casita/<id>/`
 - `_site/og/<id>-<fingerprint>.jpg`, a screenshot of `card.html?id=<id>`. The fingerprint changes whenever the listing,
   its cover photo or the card design changes, so WhatsApp never shows an old cached image.
 

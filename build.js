@@ -18,7 +18,7 @@ const crypto = require('crypto');
 const { execFile } = require('child_process');
 const run = require('util').promisify(execFile);
 
-const SITE_URL = 'https://meraryz.github.io/sublet/';   // where the site is published (ends with /)
+const SITE_URL = 'https://meraryz.github.io/casita/';   // where the site is published (ends with /)
 const ROOT = __dirname;
 const OUT = path.join(ROOT, '_site');
 const SKIP = new Set(['_site', '.git', '.github', 'server', 'build.js', 'README.md', 'preview.png', '.DS_Store', '.gitignore']);
@@ -88,7 +88,7 @@ function previewTags({ title, desc, url, image, alt }) {
   return [
     `<meta name="description" content="${esc(desc)}">`,
     `<meta property="og:type" content="website">`,
-    `<meta property="og:site_name" content="Sublet">`,
+    `<meta property="og:site_name" content="Casita">`,
     `<meta property="og:title" content="${esc(title)}">`,
     `<meta property="og:description" content="${esc(desc)}">`,
     `<meta property="og:url" content="${esc(url)}">`,
