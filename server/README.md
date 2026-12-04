@@ -7,8 +7,7 @@ One time, all in the Cloudflare dashboard (dash.cloudflare.com). Free plan, no c
 1. Left menu: **Storage & databases → D1 SQL database → Create database**.
 2. Name: `casita`, location: **Eastern Europe** (closest to Israel) → **Create**.
 3. Open it → **Console** tab. Paste all of `server/schema.sql` → **Execute**.
-4. Moving the listings from the GitHub version (one time): paste all of `server/import.sql` → **Execute**.
-5. Copy its **Database ID** (on the database's page) into `wrangler.jsonc` (`database_id`), commit and push.
+4. Copy its **Database ID** (on the database's page) into `wrangler.jsonc` (`database_id`), commit and push.
 
 ## 2. The site (a Worker connected to this repo)
 
@@ -24,8 +23,8 @@ One time, all in the Cloudflare dashboard (dash.cloudflare.com). Free plan, no c
 In the Worker → **Settings → Variables and Secrets → Add**, type **Secret**:
 
 - `ADMIN_PASSWORD`: the admin password (to see all listings, and edit or delete any of them).
-- `KEY_SECRET`: any long random text. To keep the keys of listings moved over from the GitHub version
-  working, use the same value as before: Google Apps Script → Project Settings → Script properties → `KEY_SECRET`.
+- `KEY_SECRET`: any long random text (it fingerprints the listing keys). Never change it later:
+  all existing keys would stop working.
 
 Check: open `https://<your address>/api`. It should show `{"ok":true,"service":"casita"}`.
 
