@@ -12,11 +12,12 @@ One time, all in the Cloudflare dashboard (dash.cloudflare.com). Free plan, no c
 
 ## 2. The site (a Worker connected to this repo)
 
-1. Left menu: **Compute → Workers & Pages → Create → Import a repository** → connect GitHub → pick **casita**.
-2. Project name: `casita` (must match `"name"` in `wrangler.jsonc`). Leave the build settings as they are
-   (deploy command `npx wrangler deploy`) → **Deploy**.
-3. Your address is shown at the end, e.g. `casita.<your-subdomain>.workers.dev`.
-   (The subdomain part: Workers & Pages → Account details → Subdomain → Change.)
+1. First deploy, from the project folder: `npx wrangler login`, then `npx wrangler deploy`.
+   This creates the Worker `casita` (the `"name"` in `wrangler.jsonc`) with the files and the database.
+   Address: `casita.<your-subdomain>.workers.dev` (subdomain: Workers & Pages → Account details → Subdomain).
+2. Automatic deploys: Worker **casita → Settings → Build → Connect** → GitHub → **meraryz/casita**,
+   branch `main`, build command empty, deploy command `npx wrangler deploy`. Preview builds: off
+   (previews would use the real database).
 
 ## 3. The passwords
 
