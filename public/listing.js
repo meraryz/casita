@@ -16,9 +16,35 @@ const Sublet = (() => {
   // t('Share', 'שיתוף'): the text in the current language. Used for text made in code.
   const t = (en, heb) => he ? heb : en;
   function setLang(l) {
+    track('language_switch', { to: l });
     try { localStorage.setItem(LANG_KEY, l); } catch (e) {}
-    location.reload();
+    setTimeout(() => location.reload(), 150);   // a moment for the event to be sent
   }
+
+  // ================= Analytics (Google Analytics 4) =================
+  // GA_ID: the Measurement ID of the Casita property (analytics.google.com -> Admin -> Data streams).
+  // Empty = no analytics. Page views are counted automatically; track() adds events, e.g. track('listing_published').
+  // A button with data-track="contact_click" is counted when tapped (its data-* values go along, e.g. data-app).
+  const GA_ID = '';
+  if (GA_ID && !/^(localhost|127\.)/.test(location.hostname)) {
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
+    document.head.append(s);
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { dataLayer.push(arguments); };
+    gtag('js', new Date());
+    gtag('config', GA_ID, { site_language: lang, listing_id: window.LISTING_ID || undefined });
+  }
+  function track(name, params = {}) {
+    try { if (window.gtag) gtag('event', name, { listing_id: window.LISTING_ID || undefined, site_language: lang, ...params }); } catch (e) {}
+  }
+  document.addEventListener('click', e => {
+    const el = e.target.closest('[data-track]');
+    if (!el) return;
+    const { track: name, he, hePh, heLabel, ready, ...params } = el.dataset;   // not the translation attributes
+    track(name, params);
+  });
 
   // Text written in the HTML is translated with attributes next to it:
   //   <label data-he="עיר">City<input data-he-ph="למשל תל אביב" placeholder="e.g. Tel Aviv"></label>
@@ -219,7 +245,7 @@ const Sublet = (() => {
   function contactButtons(l) {
     const wa = whatsappLink(l), ms = messengerLink(l);
     const who = esc(firstName(l.contact?.name)) || t('host', 'המפרסם/ת');
-    const btn = (href, cls, app) => `<a class="btn ${cls}" href="${href}" target="_blank" rel="noopener">${
+    const btn = (href, cls, app) => `<a class="btn ${cls}" href="${href}" target="_blank" rel="noopener" data-track="contact_click" data-app="${cls === 'main' ? 'whatsapp' : 'messenger'}">${
       wa && ms ? app : t(`Message ${who} on ${app}`, `הודעה ל${who} ב${app}`)}</a>`;
     return (wa ? btn(wa, 'main', t('WhatsApp', 'וואטסאפ')) : '') + (ms ? btn(ms, 'main ms', t('Messenger', 'מסנג׳ר')) : '');
   }
@@ -325,6 +351,7 @@ const Sublet = (() => {
     };
 
     root.querySelector('.share').addEventListener('click', async () => {
+      if (!options.preview) track('share_click');
       if (options.preview) return say(t('Sharing works on the real listing page', 'השיתוף עובד בעמוד המודעה עצמה'));
       const url = options.shareUrl || location.href;
       try {
@@ -396,5 +423,5 @@ const Sublet = (() => {
   translatePage();   // every page loads this file at the end of <body>, so the page is already there
 
   // translate(): run again after adding HTML with data-he / a language button to the page.
-  return { PUBLISH_URL, DEMO, lang, t, tx, translate: translatePage, noConnection, post, myKeys, saveKey, forgetGone, auth, loadListings, loadError, render, activate, esc, money, dates };
+  return { PUBLISH_URL, DEMO, lang, t, tx, track, translate: translatePage, noConnection, post, myKeys, saveKey, forgetGone, auth, loadListings, loadError, render, activate, esc, money, dates };
 })();

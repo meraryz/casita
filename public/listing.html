@@ -31,7 +31,7 @@
     app.querySelector('.body').insertAdjacentHTML('beforeend', `
       <section class="owner demo">
         <p>${t('<strong>This is an example listing.</strong> Yours will look just like it.', '<strong>זו מודעה לדוגמה.</strong> המודעה שלך תיראה בדיוק ככה.')}</p>
-        <a class="btn dark" href="create.html">${t('+ Create your listing', '+ פרסום המודעה שלך')}</a>
+        <a class="btn dark" href="create.html" data-track="create_click" data-from="demo">${t('+ Create your listing', '+ פרסום המודעה שלך')}</a>
         <div><button class="langbtn" type="button"></button></div>
         <a class="logo" href="./" lang="en" dir="ltr">Casita</a>
       </section>`);
@@ -114,6 +114,7 @@
       try {
         await Sublet.post({ action: 'delete', id, ...Sublet.auth(id) });
         Sublet.saveKey(id, null);
+        Sublet.track('listing_deleted');
         app.innerHTML = `<p class="msg">🗑️ ${t("Your listing was deleted. It'll be gone from the site in about 2 minutes.", 'המודעה נמחקה. היא תיעלם מהאתר בעוד כ-2 דקות.')}<br><a href="./">${t('Home', 'לדף הבית')}</a></p>`;
       } catch (err) {
         del.disabled = false; delete del.dataset.sure; del.textContent = t('Delete listing', 'מחיקת המודעה');

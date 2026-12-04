@@ -31,7 +31,7 @@
     </div>
     <div class="topright">
       <button class="langbtn" type="button"></button>
-      <a class="btn dark small" href="create.html" data-he="+ פרסום מודעה">+ Create a listing</a>
+      <a class="btn dark small" href="create.html" data-he="+ פרסום מודעה" data-track="create_click" data-from="home">+ Create a listing</a>
     </div>
   </header>
 
@@ -83,7 +83,7 @@
   // One card per listing, soonest move-in first. Only the admin sees them.
   function card(l, href = listingUrl(l.id), badge = '') {
     const photo = l.photos?.[0]?.src || 'photos/building.svg';
-    return `<a class="card" href="${href}">
+    return `<a class="card" href="${href}"${l === Sublet.DEMO ? ' data-track="demo_open"' : ''}>
       <img src="${esc(photo)}" alt="" loading="lazy">
       <div class="cb">
         <div class="cl"><span class="chip dark">${esc(Sublet.tx(l.type))}</span>${badge}</div>

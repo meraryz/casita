@@ -113,19 +113,19 @@
     <section class="done" id="published" hidden>
       <h2 id="pubTitle"></h2>
       <p id="pubText"></p>
-      <p class="link" id="pubLinkRow" hidden><a id="pubLink" href="#" dir="ltr"></a></p>
+      <p class="link" id="pubLinkRow" hidden><a id="pubLink" href="#" dir="ltr" target="_blank" rel="noopener" data-track="open_new_listing"></a></p>
       <div class="keybox" id="keyBox" hidden>
         <span class="gl" data-he="קוד המודעה שלך">Your listing key</span>
         <strong class="key" id="keyText"></strong>
         <p data-he="שמרו את הקוד! רק איתו תוכלו לערוך או למחוק את המודעה. אם תאבדו אותו, לא תוכלו לשנות או למחוק אותה.">Save this code! It's the only way to edit or delete your listing. If you lose it, you won't be able to change or delete it.</p>
         <div class="actions">
-          <a class="btn main small" id="keyWa" target="_blank" rel="noopener" hidden data-he="שליחה לעצמי בוואטסאפ">Send it to myself on WhatsApp</a>
-          <button class="btn alt small" type="button" id="keyCopy" data-he="העתקת הקוד">Copy key</button>
+          <a class="btn main small" id="keyWa" target="_blank" rel="noopener" hidden data-track="key_send_to_self" data-he="שליחה לעצמי בוואטסאפ">Send it to myself on WhatsApp</a>
+          <button class="btn alt small" type="button" id="keyCopy" data-track="key_copy" data-he="העתקת הקוד">Copy key</button>
         </div>
       </div>
       <div class="actions">
-        <a class="btn main" id="pubShare" target="_blank" rel="noopener" hidden data-he="שיתוף בוואטסאפ">Share on WhatsApp</a>
-        <button class="btn alt" type="button" id="another" data-he="פרסום מודעה נוספת">Post another</button>
+        <a class="btn main" id="pubShare" target="_blank" rel="noopener" hidden data-track="share_new_listing" data-he="שיתוף בוואטסאפ">Share on WhatsApp</a>
+        <button class="btn alt" type="button" id="another" data-track="post_another" data-he="פרסום מודעה נוספת">Post another</button>
       </div>
     </section>
 
@@ -145,7 +145,7 @@
 <script>
   // ================= Where "Publish listing" sends the listing (server/casita.js) =================
   const PUBLISH_URL = Sublet.PUBLISH_URL;
-  const { t } = Sublet;   // t('English', 'עברית')
+  const { t, track } = Sublet;   // t('English', 'עברית'); track('event') for analytics
   const SITE_URL = location.origin + '/';   // a listing's link is SITE_URL + id + '/'
   const MAX_PHOTOS = 10;
 
@@ -405,6 +405,7 @@
       photos.push({ file, data, url: URL.createObjectURL(file), caption: captionFromName(file.name) });
     }
     e.target.value = '';
+    track('photos_added', { photos: photos.length });
     drawPhotos(); update();
   });
   picsList.addEventListener('input', e => {
@@ -470,7 +471,9 @@
     if (data) fillForm(data);
   }
 
+  let started = false;
   form.addEventListener('input', e => {
+    if (!started && !editing) { started = true; track('form_start'); }
     // Picking "Women only" un-picks "Men only", etc.
     const t = e.target;
     if (t && t.checked) for (const pair of OPPOSITES) if (pair.includes(t.value)) {
@@ -506,6 +509,7 @@
 
   // ================= "Create listing" =================
   function problem(el, message) {
+    track('form_invalid', { field: el.name });   // which field stops people
     el.setCustomValidity(message);
     el.reportValidity();
     el.addEventListener('input', () => el.setCustomValidity(''), { once: true });
@@ -620,7 +624,9 @@
       const result = await res.json();
       if (!result.ok) throw new Error(Sublet.tx(result.error));
       showPublished(result.id, listing.title, result.key, listing.contact.phone);
+      track('listing_published', { listing_id: result.id, photos: photos.length, type: listing.type });
     } catch (err) {
+      track('publish_error', { error: String(err.message || 'no connection').slice(0, 100) });
       pubError.textContent = `${t("Couldn't publish", 'הפרסום נכשל')}: ${err.message || Sublet.noConnection()} ${t('Your details are saved, try again.', 'הפרטים שלך נשמרו, נסו שוב.')}`;
       pubError.hidden = false;
     } finally {
@@ -671,7 +677,9 @@
 
   form.addEventListener('submit', e => {
     e.preventDefault();
-    if (submitBtn.disabled || !check()) return;
+    if (submitBtn.disabled) return;
+    track(editing ? 'edit_save_click' : 'publish_click');
+    if (!check()) return;
     const listing = readForm();
     if (editing) return saveEdit(listing);
     publish(listing);
@@ -747,6 +755,7 @@
       await Sublet.post({ action: 'update', id: editing.id, listing: addExtras(listing), og, ...Sublet.auth(editing.id) });
       form.hidden = true;
       document.getElementById('saved').hidden = false;
+      track('listing_edited', { listing_id: editing.id });
       scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
       pubError.textContent = `${t("Couldn't save", 'השמירה נכשלה')}: ${err.message || Sublet.noConnection()}`;
