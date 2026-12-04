@@ -1,5 +1,0 @@
-{
-  "version": 1,
-  "include": ["/*"],
-  "exclude": ["/style.css", "/listing.js", "/photos/*", "/og/*", "/og-home.jpg", "/create", "/create.html", "/listing", "/listing.html"]
-}

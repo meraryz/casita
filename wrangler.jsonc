@@ -1,0 +1,13 @@
+// Cloudflare settings for Casita. Cloudflare reads this on every deploy (each push to main).
+{
+  "name": "casita",
+  "main": "server/worker.js",
+  "compatibility_date": "2026-06-01",
+  // The website files. The Worker runs first, so it can answer /api, /listings.json, /img/… and /<id>/.
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
+  // The database with the listings and photos (D1 -> casita). database_id: from its page in the dashboard.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "casita", "database_id": "fbc8792f-337a-490e-86b1-43d78d0c11c0" }
+  ]
+  // ADMIN_PASSWORD and KEY_SECRET are secrets, set in the dashboard (Settings -> Variables and Secrets).
+}

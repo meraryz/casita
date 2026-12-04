@@ -1,7 +1,7 @@
 # Casita
 
 Casita: a small site for sublet listings. Plain HTML, CSS and JavaScript: no frameworks, no npm install.
-Hosted on Cloudflare Pages; listings and photos live in a Cloudflare D1 database.
+Runs on Cloudflare (a Worker with static files); listings and photos live in a Cloudflare D1 database.
 
 ## Files
 
@@ -15,7 +15,7 @@ Hosted on Cloudflare Pages; listings and photos live in a Cloudflare D1 database
 | `public/photos/` | Example photos, and photos of listings moved over from the GitHub version |
 | `public/og/` | WhatsApp preview images of listings moved over from the GitHub version |
 | `server/casita.js` | The server: posting, editing, deleting, keys, admin, and each listing's page |
-| `functions/_middleware.js` | Tells Cloudflare to run `server/casita.js` |
+| `server/worker.js` + `wrangler.jsonc` | The Cloudflare Worker and its settings (files, database) |
 | `server/schema.sql` | The database tables |
 | `server/README.md` | **Setup on Cloudflare** |
 
