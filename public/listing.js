@@ -50,6 +50,18 @@ const Sublet = (() => {
   //   <label data-he="עיר">City<input data-he-ph="למשל תל אביב" placeholder="e.g. Tel Aviv"></label>
   // data-he replaces the element's own text (not its children), data-he-ph the placeholder,
   // data-he-label the aria-label. Any <button class="langbtn"> becomes the language switch.
+  // Flags for the language button: the UK for English, Israel for Hebrew. Drawn here, not emoji,
+  // because Windows shows flag emoji as letters ("IL").
+  const FLAGS = {
+    en: '<svg class="flag" viewBox="0 0 60 30" aria-hidden="true"><path d="M0 0h60v30H0z" fill="#012169"/>' +
+      '<path d="M0 0l60 30M60 0L0 30" stroke="#fff" stroke-width="6"/>' +
+      '<path d="M0 0l30 15M60 30L30 15M60 0L30 15M0 30l30-15" stroke="#c8102e" stroke-width="2"/>' +
+      '<path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#c8102e" stroke-width="6"/></svg>',
+    he: '<svg class="flag" viewBox="0 0 220 160" aria-hidden="true"><path d="M0 0h220v160H0z" fill="#fff"/>' +
+      '<path d="M0 15h220v25H0zM0 120h220v25H0z" fill="#0038b8"/>' +
+      '<path d="M110 44l31.2 54H78.8zM110 116L78.8 62h62.4z" fill="none" stroke="#0038b8" stroke-width="6"/></svg>',
+  };
+
   function translatePage() {
     document.documentElement.lang = lang;
     document.documentElement.dir = he ? 'rtl' : 'ltr';
@@ -59,7 +71,7 @@ const Sublet = (() => {
     }
     for (const b of document.querySelectorAll('.langbtn:not([data-ready])')) {
       b.dataset.ready = '1';
-      b.textContent = he ? 'English' : 'עברית';
+      b.innerHTML = (he ? FLAGS.en : FLAGS.he) + (he ? 'English' : 'עברית');
       b.lang = he ? 'en' : 'he';
       b.addEventListener('click', () => setLang(he ? 'en' : 'he'));
     }
