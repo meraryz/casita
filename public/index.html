@@ -60,7 +60,7 @@
   </form>
   <div class="adminbar on" id="adminOn" hidden>
     <strong data-he="תצוגת מנהל">Admin view</strong>
-    <span data-he="פתחו מודעה כדי לערוך או למחוק אותה.">Open a listing to edit or delete it.</span>
+    <span data-he="פתחו מודעה כדי לערוך אותה, או מחקו אותה כאן.">Open a listing to edit it, or delete it here.</span>
     <button class="btn alt small" type="button" id="logout" data-he="יציאה">Exit admin</button>
   </div>
 
@@ -99,7 +99,10 @@
 
   function draw() {
     listings.sort((a, b) => a.from.localeCompare(b.from));
-    grid.innerHTML = password ? listings.map(l => card(l)).join('') || `<p class="msg">${Sublet.t('No listings yet.', 'אין עדיין מודעות.')}</p>` : '';
+    // Admin: every listing, each with a Delete button under it.
+    grid.innerHTML = password ? listings.map(l => `<div class="cardw">${card(l)}
+      <button class="btn alt small del" type="button" data-del="${esc(l.id)}">${Sublet.t('Delete', 'מחיקה')}</button></div>`).join('')
+      || `<p class="msg">${Sublet.t('No listings yet.', 'אין עדיין מודעות.')}</p>` : '';
     $('demo').hidden = !!password;
     $('demoCard').innerHTML = card(Sublet.DEMO, 'listing.html?id=demo', `<span class="chip">${Sublet.t('Example', 'דוגמה')}</span>`);
     $('adminOn').hidden = !password;
@@ -141,6 +144,30 @@
   }).catch(() => Sublet.loadError(grid));
 
   // ================= Admin view =================
+  // Delete a listing from the grid: tap twice (so one stray tap doesn't remove it).
+  grid.addEventListener('click', async e => {
+    const btn = e.target.closest('[data-del]');
+    if (!btn || btn.disabled) return;
+    const { t } = Sublet, id = btn.dataset.del;
+    const reset = () => { btn.disabled = false; delete btn.dataset.sure; btn.textContent = t('Delete', 'מחיקה'); };
+    if (!btn.dataset.sure) {
+      btn.dataset.sure = '1';
+      btn.textContent = t('Tap again to delete', 'הקישו שוב למחיקה');
+      setTimeout(() => { if (btn.dataset.sure && !btn.disabled) reset(); }, 3000);
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = t('Deleting…', 'מוחק…');
+    try {
+      await Sublet.post({ action: 'delete', id, password });
+      Sublet.track('listing_deleted', { listing_id: id, by: 'admin' });
+      listings = listings.filter(l => l.id !== id);
+      draw();
+    } catch (err) {
+      btn.textContent = `${t("Couldn't delete", 'המחיקה נכשלה')}: ${err.message || Sublet.noConnection()}`;
+      setTimeout(reset, 4000);
+    }
+  });
   $('adminBtn').addEventListener('click', () => { $('login').hidden = false; $('login').password.focus(); });
   $('loginCancel').addEventListener('click', () => { $('login').hidden = true; });
   $('login').addEventListener('submit', async e => {

@@ -50,8 +50,10 @@ a{color:var(--sea)}
 .slide img{display:block;width:100%;height:100%;object-fit:cover}
 .cap,.count,.back{position:absolute;background:rgba(18,38,46,.82);color:#fff;border-radius:999px;font-size:13px;font-weight:700}
 .cap{left:12px;bottom:12px;padding:4px 12px}
-.count{direction:ltr;right:12px;top:12px;padding:3px 10px;font-variant-numeric:tabular-nums}
-.back{left:12px;top:12px;padding:3px 12px;text-decoration:none}
+.count{direction:ltr;right:54px;bottom:17px;padding:3px 10px;font-variant-numeric:tabular-nums}
+.back{inset-inline-start:12px;top:12px;padding:3px 12px;text-decoration:none}
+/* The language button sits in the photo's top corner (right in English, left in Hebrew) */
+.hero .langbtn{position:absolute;top:10px;inset-inline-end:12px;padding:5px 11px;font-size:13px;box-shadow:0 1px 4px rgba(0,0,0,.18)}
 .slide img{cursor:zoom-in}
 .zoom{position:absolute;right:12px;bottom:12px;width:34px;height:34px;border:0;border-radius:50%;background:rgba(18,38,46,.82);color:#fff;font-size:18px;line-height:1;cursor:pointer}
 /* Full-screen photo viewer: every photo whole (contain), swipe between them */
@@ -122,6 +124,9 @@ a{color:var(--sea)}
 .card img{display:block;width:100%;aspect-ratio:1200/630;object-fit:cover;background:var(--sea-soft)}
 .card .cb{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
 .card h2{font:700 18px/1.2 var(--f-display);margin:0}
+.cardw{display:flex;flex-direction:column;gap:6px}
+.cardw .card{flex:1}
+.cardw .del{color:var(--no)}
 .card .where{color:var(--muted);font-size:14px}
 .card .row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:6px}
 .card .row strong{font:700 18px/1.2 var(--f-display);font-variant-numeric:tabular-nums}
@@ -246,4 +251,3 @@ form legend small{font:400 13px var(--f-body);color:var(--muted)}
 .langbtn{border:1px solid var(--line);background:#fff;color:var(--ink);font:700 14px var(--f-body);border-radius:999px;padding:7px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
 .langbtn .flag{width:21px;height:14px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.12);flex:none}
 .topright{display:flex;align-items:center;gap:8px}
-.owner .langbtn{margin-top:14px}

@@ -32,9 +32,9 @@
       <section class="owner demo">
         <p>${t('<strong>This is an example listing.</strong> Yours will look just like it.', '<strong>זו מודעה לדוגמה.</strong> המודעה שלך תיראה בדיוק ככה.')}</p>
         <a class="btn dark" href="create.html" data-track="create_click" data-from="demo">${t('+ Create your listing', '+ פרסום המודעה שלך')}</a>
-        <div><button class="langbtn" type="button"></button></div>
         <a class="logo" href="./" lang="en" dir="ltr">Casita</a>
       </section>`);
+    app.querySelector('.hero').insertAdjacentHTML('beforeend', '<button class="langbtn" type="button"></button>');
     Sublet.translate();
     const toast = app.querySelector('.toast');
     app.querySelectorAll('.bar a').forEach(a => a.addEventListener('click', e => {
@@ -58,6 +58,7 @@
     Sublet.activate(app, { shareUrl: new URL(encodeURIComponent(id) + '/', document.baseURI).href });
     app.querySelector('.body').insertAdjacentHTML('beforeend', OWNER);
     owner();
+    app.querySelector('.hero').insertAdjacentHTML('beforeend', '<button class="langbtn" type="button"></button>');
     Sublet.translate();
   }).catch(() => Sublet.loadError(app));
 
@@ -74,7 +75,6 @@
         <button class="btn dark small" type="submit">${t('Continue', 'המשך')}</button>
         <p class="err" id="ownErr" role="alert" hidden></p>
       </form>
-      <div><button class="langbtn" type="button"></button></div>
       <a class="logo" href="./" lang="en" dir="ltr">Casita</a>
     </section>`;
 
