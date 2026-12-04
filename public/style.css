@@ -29,6 +29,7 @@ a{color:var(--sea)}
 .btn.ms{background:#0866ff}
 .btn.alt{background:var(--sea-soft);color:var(--sea)}
 .btn.dark{background:var(--ink);color:#fff}
+.btn .ic{width:1.25em;height:1.25em;fill:currentColor;vertical-align:-.28em;margin-inline-end:8px}
 .btn.small{font-size:14px;padding:9px 14px;border-radius:10px}
 .btn:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .chip{border-radius:999px;padding:5px 11px;font-size:14px;font-weight:700;line-height:1.25;background:var(--sea-soft);color:var(--sea)}
