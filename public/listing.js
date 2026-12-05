@@ -25,7 +25,7 @@ const Sublet = (() => {
   // GA_ID: the Measurement ID of the Casita property (analytics.google.com -> Admin -> Data streams).
   // Empty = no analytics. Page views are counted automatically; track() adds events, e.g. track('listing_published').
   // A button with data-track="contact_click" is counted when tapped (its data-* values go along, e.g. data-app).
-  const GA_ID = '';
+  const GA_ID = 'G-DPS5MCS5K6';
   if (GA_ID && !/^(localhost|127\.)/.test(location.hostname)) {
     const s = document.createElement('script');
     s.async = true;
