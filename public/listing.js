@@ -26,7 +26,24 @@ const Sublet = (() => {
   // Empty = no analytics. Page views are counted automatically; track() adds events, e.g. track('listing_published').
   // A button with data-track="contact_click" is counted when tapped (its data-* values go along, e.g. data-app).
   const GA_ID = 'G-DPS5MCS5K6';
-  if (GA_ID && !/^(localhost|127\.)/.test(location.hostname)) {
+  // Your own visits don't count: open any page once with ?me=1 on each of your devices
+  // (?me=0 turns counting back on). Remembered on that device.
+  const ME_KEY = 'casita-not-me';
+  let me = false;
+  try {
+    const asked = new URLSearchParams(location.search).get('me');
+    if (asked === '1') localStorage.setItem(ME_KEY, '1');
+    if (asked === '0') localStorage.removeItem(ME_KEY);
+    me = localStorage.getItem(ME_KEY) === '1';
+    if (asked === '1' || asked === '0') {
+      const note = document.createElement('div');
+      note.textContent = me ? 'Analytics off on this device (your visits won\'t be counted)' : 'Analytics on again on this device';
+      note.style.cssText = 'position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:200;background:#12262e;color:#fff;padding:10px 16px;border-radius:999px;font:700 14px system-ui,sans-serif;direction:ltr';
+      document.body.append(note);
+      setTimeout(() => note.remove(), 4000);
+    }
+  } catch (e) {}
+  if (GA_ID && !me && !/^(localhost|127\.)/.test(location.hostname)) {
     const s = document.createElement('script');
     s.async = true;
     s.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
